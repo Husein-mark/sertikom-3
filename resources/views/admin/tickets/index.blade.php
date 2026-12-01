@@ -4,6 +4,7 @@
 @section('page-title', 'Manajemen Tiket Umum')
 
 @section('content')
+<div class="dash-page-container">
 <div class="page-header">
     <div>
         <h1 class="page-title">Daftar Tiket Wisata</h1>
@@ -12,7 +13,7 @@
     <a href="{{ route('admin.tickets.create') }}" class="btn btn-primary btn-sm">Tambah Tiket Baru</a>
 </div>
 
-<div class="table-wrapper">
+<div class="ticket-table-wrapper">
     <table class="data-table">
         <thead>
             <tr>
@@ -66,5 +67,6 @@
             @endforelse
         </tbody>
     </table>
+</div>
 </div>
 @endsection

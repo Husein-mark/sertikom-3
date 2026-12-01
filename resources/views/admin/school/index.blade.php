@@ -4,6 +4,7 @@
 @section('page-title', 'Persetujuan Paket Rombongan Sekolah')
 
 @section('content')
+<div class="dash-page-container">
 <div class="page-header">
     <div>
         <h1 class="page-title">Permohonan Kunjungan Sekolah</h1>
@@ -11,9 +12,27 @@
     </div>
 </div>
 
-<!-- Filter Tab Status -->
-<div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
-    <a href="{{ route('admin.school.index') }}" class="btn {{ empty(request('status')) ? 'btn-primary' : 'btn-secondary' }} btn-sm">Semua Pengajuan</a>
+<!-- Filter Bar: Status + Search -->
+<form action="{{ route('admin.school.index') }}" method="GET" class="filter-bar" style="margin-bottom: 1.25rem;">
+    <input type="text" name="search" class="form-control" placeholder="Cari nama sekolah / PIC / no. berkas..." value="{{ request('search') }}" style="max-width: 280px;" />
+
+    <select name="status" class="form-control" style="max-width: 190px;">
+        <option value="">Semua Status</option>
+        <option value="pending_approval" {{ request('status') === 'pending_approval' ? 'selected' : '' }}>Menunggu Persetujuan</option>
+        <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Disetujui Admin</option>
+        <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
+        <option value="paid" {{ request('status') === 'paid' ? 'selected' : '' }}>Lunas</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    @if(request()->hasAny(['search', 'status']))
+        <a href="{{ route('admin.school.index') }}" class="btn btn-secondary btn-sm">Reset</a>
+    @endif
+</form>
+
+<!-- Filter Tab Status (shortcut pills) -->
+<div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+    <a href="{{ route('admin.school.index') }}" class="btn {{ empty(request('status')) && empty(request('search')) ? 'btn-primary' : 'btn-secondary' }} btn-sm">Semua Pengajuan</a>
     <a href="{{ route('admin.school.index', ['status' => 'pending_approval']) }}" class="btn {{ request('status') === 'pending_approval' ? 'btn-primary' : 'btn-secondary' }} btn-sm">Menunggu Persetujuan</a>
     <a href="{{ route('admin.school.index', ['status' => 'approved']) }}" class="btn {{ request('status') === 'approved' ? 'btn-primary' : 'btn-secondary' }} btn-sm">Disetujui Admin</a>
     <a href="{{ route('admin.school.index', ['status' => 'rejected']) }}" class="btn {{ request('status') === 'rejected' ? 'btn-primary' : 'btn-secondary' }} btn-sm">Ditolak</a>
@@ -65,7 +84,20 @@
                         @endif
                     </td>
                     <td>
-                        <a href="{{ route('admin.school.show', $s->id) }}" class="btn btn-primary btn-sm">Tinjau & Validasi</a>
+                        <div style="display: inline-flex; gap: 0.4rem; align-items: center; white-space: nowrap;">
+                            <a href="{{ route('admin.school.show', $s->id) }}" class="btn btn-primary btn-sm">Tinjau &amp; Validasi</a>
+
+                            <!-- Tombol Hapus -->
+                            <button type="button"
+                                class="btn btn-danger btn-sm"
+                                onclick="confirmDelete('delete-school-{{ $s->id }}', '{{ addslashes($s->school_name) }}')">
+                                Hapus
+                            </button>
+                            <form id="delete-school-{{ $s->id }}" action="{{ route('admin.school.destroy', $s->id) }}" method="POST" style="display:none;">
+                                @csrf
+                                @method('DELETE')
+                            </form>
+                        </div>
                     </td>
                 </tr>
             @empty
@@ -79,5 +111,6 @@
 
 <div style="margin-top: 1.5rem;">
     {{ $schools->links() }}
+</div>
 </div>
 @endsection

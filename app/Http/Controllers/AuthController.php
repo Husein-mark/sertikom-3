@@ -12,7 +12,7 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return Auth::user()->isAdmin() 
+            return Auth::user()->isAdmin()
                 ? redirect()->route('admin.dashboard')
                 : redirect()->route('orders.history');
         }

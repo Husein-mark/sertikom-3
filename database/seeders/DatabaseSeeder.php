@@ -63,6 +63,16 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
+        $ticketKeluarga = Ticket::create([
+            'name' => 'Tiket Paket Keluarga',
+            'price' => 55000,
+            'min_age' => null,
+            'max_age' => null,
+            'description' => 'Paket fleksibel 1 transaksi untuk rombongan keluarga. Atur bebas jumlah dewasa, anak-anak, dan lansia dalam satu formulir.',
+            'features' => "Akses Seluruh Anggota Keluarga dalam 1 E-Ticket\nBebas Atur Komposisi Dewasa, Anak & Lansia\nPerhitungan Tarif Otomatis Transparan\nAkses Seluruh Area Rekreasi & Mini Zoo\nJalur Gerbang Masuk Bersama Tanpa Pisah Transaksi",
+            'is_active' => true,
+        ]);
+
         // 3. Data Paket Sekolah
         $packageA = Package::create([
             'name' => 'Paket Edukasi Satwa',
@@ -113,7 +123,7 @@ class DatabaseSeeder extends Seeder
         Payment::create([
             'order_id' => $orderPaid->id,
             'midtrans_order_id' => $orderPaid->order_number,
-            'transaction_id' => 'mid-trx-' . uniqid(),
+            'transaction_id' => 'mid-trx-'.uniqid(),
             'payment_type' => 'qris',
             'gross_amount' => 165000,
             'transaction_status' => 'settlement',
@@ -124,7 +134,7 @@ class DatabaseSeeder extends Seeder
         ETicket::create([
             'order_id' => $orderPaid->id,
             'ticket_code' => 'ETK-992384',
-            'qr_data' => 'NP-992384-' . $orderPaid->order_number,
+            'qr_data' => 'NP-992384-'.$orderPaid->order_number,
             'is_used' => false,
         ]);
 
@@ -189,5 +199,11 @@ class DatabaseSeeder extends Seeder
             'pic_email' => 'smpalazhar1@bogor.sch.id',
             'notes' => 'Mohon disiapkan fasilitator pendamping outbound untuk 4 kelompok.',
         ]);
+
+        // 8. Seeder Diskon & Voucher Promo
+        $this->call(DiscountSeeder::class);
+
+        // 9. Seeder Pendapatan yang Dihasilkan Admin
+        $this->call(RevenueSeeder::class);
     }
 }

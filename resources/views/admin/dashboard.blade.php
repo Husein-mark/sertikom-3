@@ -9,11 +9,11 @@
     <!-- LEFT COLUMN -->
     <div class="dash-col-left">
 
-        <!-- HERO OVERVIEW CARD (Matching Screenshot, Clean, NO White Corner Cards) -->
+        <!-- HERO OVERVIEW CARD -->
         <div class="hero-overview-card">
             <div class="hero-overview-header">
                 <span class="hero-overview-label">Total Pendapatan Terverifikasi</span>
-                <span class="hero-currency-tag">MIDTRANS SANDBOX</span>
+                <span class="hero-currency-tag">PENDAPATAN ADMIN &amp; TIKET</span>
             </div>
 
             <div class="hero-overview-value">
@@ -21,12 +21,42 @@
             </div>
 
             <div class="hero-overview-actions">
-                <a href="{{ route('admin.tickets.index') }}" class="dash-btn-primary">
-                    <span>+</span> Kelola Tiket Umum
+                <a href="{{ route('admin.revenues.index') }}" class="dash-btn-primary">
+                    Kelola Pendapatan Admin
+                </a>
+                <a href="{{ route('admin.discounts.index') }}" class="dash-btn-ghost">
+                    Aturan Diskon &amp; Voucher ({{ $activeDiscountsCount }} Aktif)
                 </a>
                 <a href="{{ route('admin.school.index') }}" class="dash-btn-ghost">
-                    Review Rombongan Sekolah ({{ $pendingSchoolCount }} Pending)
+                    Review Sekolah ({{ $pendingSchoolCount }} Pending)
                 </a>
+            </div>
+        </div>
+
+        <!-- REVENUE BREAKDOWN STRIP -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
+            <div class="card" style="padding: 1rem; border-left: 3px solid #10b981;">
+                <div style="font-size: 0.72rem; color: #a5a5b5; text-transform: uppercase;">Total Seluruh Pendapatan</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: #34d399; margin-top: 0.2rem;">
+                    IDR {{ number_format($totalRevenue, 0, ',', '.') }}
+                </div>
+                <div style="font-size: 0.7rem; color: #64748b; margin-top: 0.25rem;">Tiket + Pendapatan Admin</div>
+            </div>
+
+            <div class="card" style="padding: 1rem; border-left: 3px solid #38bdf8;">
+                <div style="font-size: 0.72rem; color: #a5a5b5; text-transform: uppercase;">Dihasilkan Oleh Admin</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: #38bdf8; margin-top: 0.2rem;">
+                    IDR {{ number_format($adminRevenue, 0, ',', '.') }}
+                </div>
+                <div style="font-size: 0.7rem; color: #64748b; margin-top: 0.25rem;">Sewa booth, parkir, souvenir &amp; sponsor</div>
+            </div>
+
+            <div class="card" style="padding: 1rem; border-left: 3px solid #fbbf24;">
+                <div style="font-size: 0.72rem; color: #a5a5b5; text-transform: uppercase;">Hasil Penjualan Tiket</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: #fbbf24; margin-top: 0.2rem;">
+                    IDR {{ number_format($ticketRevenue, 0, ',', '.') }}
+                </div>
+                <div style="font-size: 0.7rem; color: #64748b; margin-top: 0.25rem;">Tiket umum &amp; paket edukasi sekolah</div>
             </div>
         </div>
 
@@ -34,7 +64,7 @@
         <div class="activity-card">
             <div class="activity-header">
                 <div class="activity-title">Transaksi Tiket Masuk Terbaru</div>
-                <a href="{{ route('admin.orders.index') }}" style="font-size: 0.78rem; color: var(--d-primary); text-decoration: none; font-weight: 600;">Lihat Semua &rarr;</a>
+                <a href="{{ route('admin.orders.index') }}" style="font-size: 0.78rem; color: var(--d-primary); text-decoration: none; font-weight: 600;">Lihat Semua </a>      
             </div>
 
             <div style="overflow-x: auto;">
@@ -126,7 +156,7 @@
 
             <div class="upcoming-item" style="justify-content: center;">
                 <a href="{{ route('admin.school.index') }}" class="dash-btn-primary" style="padding: 0.5rem 1.15rem; font-size: 0.78rem;">
-                    Buka Antrean &rarr;
+                    Buka Antrean 
                 </a>
             </div>
         </div>
@@ -155,33 +185,33 @@
             </div>
         </div>
 
-        <!-- WIDGET 2: Total Volume & Equalizer Bars -->
+        <!-- WIDGET 2: Pendapatan Terbaru -->
         <div class="dash-widget">
-            <div class="dash-widget-title">Volume Transaksi Masuk</div>
-            <div class="dash-widget-val">{{ $totalOrders }} Pesanan</div>
-            <div style="font-size: 0.75rem; color: var(--d-muted);">
-                Tiket masuk umum dan reservasi paket kunjungan edukasi sekolah.
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <div class="dash-widget-title" style="margin: 0;">Pemasukan Kas Terbaru</div>
+                <a href="{{ route('admin.revenues.index') }}" style="font-size: 0.75rem; color: #38bdf8; text-decoration: none;">Semua </a>
             </div>
-
-            <!-- Mini Chart Bars -->
-            <div class="dash-chart-bars">
-                <div class="dash-bar" style="height: 35%;"></div>
-                <div class="dash-bar" style="height: 60%;"></div>
-                <div class="dash-bar" style="height: 45%;"></div>
-                <div class="dash-bar" style="height: 85%;"></div>
-                <div class="dash-bar" style="height: 50%;"></div>
-                <div class="dash-bar" style="height: 95%;"></div>
-                <div class="dash-bar" style="height: 100%;"></div>
-                <div class="dash-bar" style="height: 70%;"></div>
-                <div class="dash-bar" style="height: 85%;"></div>
-                <div class="dash-bar" style="height: 90%;"></div>
+            <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                @forelse($recentRevenues as $rv)
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.06);">
+                        <div style="max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            <div style="font-weight: 600; color: #ffffff;">{{ $rv->title }}</div>
+                            <div style="font-size: 0.7rem; color: #94a3b8;">{{ $rv->getSourceLabel() }}</div>
+                        </div>
+                        <div style="font-weight: 700; color: #34d399; font-family: 'Wix Madefor Display', sans-serif;">
+                            +{{ number_format($rv->amount, 0, ',', '.') }}
+                        </div>
+                    </div>
+                @empty
+                    <div style="color: #64748b; font-size: 0.75rem;">Belum ada catatan pendapatan.</div>
+                @endforelse
             </div>
         </div>
 
         <!-- WIDGET 3: Pusat Kendali Pengelola & Integrasi Midtrans -->
         <div class="dash-info-card">
             <div class="dash-info-badge">
-                <span>✦</span> PUSAT PENGELOLA
+                PUSAT PENGELOLA
             </div>
             <div class="dash-info-title">
                 Verifikasi Gateway &amp; Tiket
@@ -190,7 +220,7 @@
                 Semua transaksi terintegrasi langsung dengan Midtrans Payment Gateway. Tiket hanya berstatus lunas setelah callback webhook terverifikasi valid di server.
             </div>
             <a href="{{ route('admin.orders.index') }}" class="dash-btn-primary" style="width: 100%; box-sizing: border-box; justify-content: center; font-size: 0.8rem; padding: 0.65rem 1rem;">
-                Kelola Semua Pesanan &rarr;
+                Kelola Semua Pesanan 
             </a>
         </div>
 

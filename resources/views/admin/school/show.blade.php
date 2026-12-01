@@ -4,6 +4,7 @@
 @section('page-title', 'Tinjau Permohonan #' . $order->order_number)
 
 @section('content')
+<div class="dash-page-container">
 <div class="page-header">
     <div>
         <h1 class="page-title">Permohonan: {{ $order->school_name }}</h1>
@@ -115,8 +116,9 @@
                 <div class="card-title">Keputusan Administrator</div>
             </div>
 
-            <form action="{{ route('admin.school.status', $order->id) }}" method="POST">
+            <form id="school-action-form" action="{{ route('admin.school.status', $order->id) }}" method="POST">
                 @csrf
+                <input type="hidden" name="action" id="school-action-input" value="">
                 <div class="form-group">
                     <label class="form-label" for="admin_notes">Catatan Administrator untuk Pemesan (Opsional)</label>
                     <textarea id="admin_notes" name="admin_notes" class="form-control" placeholder="Contoh: Jadwal telah dikonfirmasi. Kuota edukator tersedia. Silakan lakukan pembayaran tagihan.">{{ old('admin_notes', $order->admin_notes) }}</textarea>
@@ -124,12 +126,14 @@
 
                 <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
                     <!-- Tombol Setujui -->
-                    <button type="submit" name="action" value="approve" class="btn btn-success btn-block" style="flex: 2;">
+                    <button type="button" class="btn btn-success btn-block" style="flex: 2;"
+                        onclick="confirmAction('school-action-form', 'Setujui Permohonan?', 'Setelah disetujui, pemesan akan mendapatkan akses pembayaran Midtrans.', 'Ya, Setujui!', '#16a34a', 'approve')">
                         Setujui Permohonan Sekolah
                     </button>
 
                     <!-- Tombol Tolak -->
-                    <button type="submit" name="action" value="reject" class="btn btn-danger btn-block" style="flex: 1;" onclick="return confirm('Tolak permohonan kunjungan sekolah ini?')">
+                    <button type="button" class="btn btn-danger btn-block" style="flex: 1;"
+                        onclick="confirmAction('school-action-form', 'Tolak Permohonan?', 'Permohonan kunjungan sekolah ini akan ditolak.', 'Ya, Tolak!', '#dc2626', 'reject')">
                         Tolak
                     </button>
                 </div>
@@ -140,5 +144,6 @@
             </div>
         </div>
     </div>
+</div>
 </div>
 @endsection

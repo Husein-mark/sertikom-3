@@ -4,6 +4,7 @@
 @section('page-title', 'Manajemen Paket Sekolah')
 
 @section('content')
+<div class="dash-page-container">
 <div class="page-header">
     <div>
         <h1 class="page-title">Paket Rombongan Sekolah</h1>
@@ -60,5 +61,6 @@
             @endforelse
         </tbody>
     </table>
+</div>
 </div>
 @endsection

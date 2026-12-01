@@ -3,6 +3,34 @@
 @section('title', 'E-Ticket Resmi - ' . $order->order_number)
 
 @section('content')
+<style>
+    .eticket-card {
+        border: 2px solid var(--color-primary);
+        background-color: #0d111a;
+        padding: 2.25rem;
+        border-radius: 8px;
+    }
+    @media (max-width: 600px) {
+        .eticket-card {
+            padding: 1.25rem 1rem !important;
+        }
+    }
+    @media print {
+        .page-header, .navbar, .footer, .btn, .nav-toggle {
+            display: none !important;
+        }
+        body {
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+        .eticket-card {
+            border: 2px solid #000000 !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
 <div class="page-header">
     <div>
         <div style="font-size: 0.75rem; color: var(--color-primary); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">
@@ -19,7 +47,7 @@
 
 <!-- E-TICKET DIGITAL PASS CONTAINER -->
 <div style="max-width: 820px; margin: 0 auto;">
-    <div class="card" style="border: 2px solid var(--color-primary); background-color: #0d111a; padding: 2.25rem; border-radius: 8px;">
+    <div class="card eticket-card">
         
         <!-- HEADER TIKET -->
         <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1f283d; padding-bottom: 1.5rem; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
@@ -68,6 +96,11 @@
                     <div style="font-size: 1.05rem; color: #ffffff; font-weight: 700; margin-top: 0.2rem;">
                         {{ $order->quantity }} {{ $order->isGeneral() ? 'Orang Pengunjung' : 'Siswa / Rombongan' }}
                     </div>
+                    @if($order->isFamily())
+                        <div style="font-size: 0.8rem; color: var(--color-primary); font-weight: 700; margin-top: 0.25rem;">
+                            Rincian: {{ $order->getFamilyBreakdown() }}
+                        </div>
+                    @endif
                 </div>
 
                 <div>
@@ -121,7 +154,11 @@
             <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; color: #cbd5e1;">
                 <div>Nomor Registrasi: <strong style="color: #ffffff;">{{ $order->order_number }}</strong></div>
                 <div>Metode: <strong style="color: #ffffff;">Midtrans Gateway (QRIS/VA)</strong></div>
-                <div>Total Dibayar: <strong style="color: var(--color-primary);">IDR {{ number_format($order->total_price, 0, ',', '.') }}</strong></div>
+                <div>Total Dibayar: <strong style="color: var(--color-primary);">IDR {{ number_format($order->total_price, 0, ',', '.') }}</strong>
+                @if($order->hasDiscount())
+                    <span style="color: #34d399; font-size: 0.75rem;">(Diskon {{ $order->voucher_code ?: 'Promo' }}: -IDR {{ number_format($order->discount_amount, 0, ',', '.') }})</span>
+                @endif
+                </div>
                 <div>Waktu Pelunasan: <strong style="color: #ffffff;">{{ $order->latestPayment && $order->latestPayment->paid_at ? $order->latestPayment->paid_at->format('d M Y H:i') : now()->format('d M Y H:i') }} WIB</strong></div>
             </div>
         </div>

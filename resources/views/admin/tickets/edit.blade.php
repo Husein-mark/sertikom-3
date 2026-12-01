@@ -4,6 +4,7 @@
 @section('page-title', 'Perbarui Data Tiket')
 
 @section('content')
+<div class="dash-page-container">
 <div class="page-header">
     <div>
         <h1 class="page-title">Edit {{ $ticket->name }}</h1>
@@ -64,4 +65,5 @@
         </form>
     </div>
 </div>
+</div>ar
 @endsection

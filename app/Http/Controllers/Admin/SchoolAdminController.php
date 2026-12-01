@@ -17,6 +17,17 @@ class SchoolAdminController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Filter pencarian
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('order_number', 'like', "%{$search}%")
+                    ->orWhere('school_name', 'like', "%{$search}%")
+                    ->orWhere('pic_name', 'like', "%{$search}%")
+                    ->orWhere('pic_phone', 'like', "%{$search}%");
+            });
+        }
+
         $schools = $query->paginate(15)->withQueryString();
 
         return view('admin.school.index', compact('schools'));
@@ -25,6 +36,7 @@ class SchoolAdminController extends Controller
     public function show($id)
     {
         $order = Order::with(['package', 'user', 'latestPayment'])->where('type', 'school')->findOrFail($id);
+
         return view('admin.school.show', compact('order'));
     }
 
@@ -55,5 +67,17 @@ class SchoolAdminController extends Controller
         }
 
         return redirect()->route('admin.school.show', $order->id)->with('success', $msg);
+    }
+
+    /**
+     * Hapus pengajuan sekolah oleh admin
+     */
+    public function destroy($id)
+    {
+        $order = Order::where('type', 'school')->findOrFail($id);
+        $schoolName = $order->school_name;
+        $order->delete();
+
+        return redirect()->route('admin.school.index')->with('success', 'Pengajuan dari '.$schoolName.' berhasil dihapus.');
     }
 }

@@ -344,6 +344,30 @@ body.dashboard-pro-body {
     box-shadow: 0 6px 20px rgba(255, 59, 32, 0.4);
 }
 
+.dash-btn-danger {
+    background-color: #ef4444;
+    color: #ffffff;
+    font-family: 'Wix Madefor Display', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0.7rem 1.6rem;
+    border-radius: 9999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);
+}
+
+.dash-btn-danger:hover {
+    background-color: #dc2626;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+}
+
 .dash-btn-ghost {
     background-color: rgba(255, 255, 255, 0.06);
     color: #ffffff;
@@ -594,21 +618,243 @@ body.dashboard-pro-body {
     margin-bottom: 1.25rem;
 }
 
-/* Responsive */
+/* ========================================================
+   RESPONSIVE DESIGN (TABLET & MOBILE)
+   ======================================================== */
 @media (max-width: 1100px) {
     .dash-body {
         grid-template-columns: 1fr;
     }
+    .dash-col-right {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.25rem;
+    }
 }
 
 @media (max-width: 768px) {
+    /* Mobile Layout - Sidebar transforms into modern Bottom Navigation Bar */
+    .dash-layout {
+        flex-direction: column;
+    }
+
     .dash-sidebar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 58px;
+        flex-direction: row;
+        justify-content: space-around;
+        align-items: center;
+        padding: 0 0.5rem;
+        background-color: #0b0c12;
+        border-top: 1px solid var(--d-border-light);
+        border-right: none;
+        z-index: 999;
+        box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.7);
+    }
+
+    .dash-brand-icon {
         display: none;
     }
+
+    .dash-nav {
+        display: flex;
+        flex: 1;
+        flex-direction: row;
+        justify-content: space-around;
+        align-items: center;
+        width: auto;
+        gap: 0;
+    }
+
+    .dash-nav-item {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .dash-nav-item.active::after {
+        display: none;
+    }
+
+    .dash-sidebar-bottom {
+        width: auto;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        margin-left: 0.25rem;
+    }
+
+    .dash-main {
+        padding-bottom: 75px; /* Room for mobile bottom bar */
+    }
+
+    /* Topbar on Mobile */
+    .dash-topbar {
+        height: auto;
+        padding: 0.85rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        position: relative;
+    }
+
+    .dash-breadcrumbs {
+        font-size: 0.78rem;
+    }
+
+    .dash-filter-pills {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 0.35rem;
+        justify-content: flex-start;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        margin: 0;
+    }
+
+    .dash-filter-pills::-webkit-scrollbar {
+        display: none;
+    }
+
     .dash-body {
-        padding: 1rem;
+        padding: 1rem 0.85rem;
+        gap: 1.25rem;
     }
+
+    .hero-overview-card {
+        padding: 1.5rem 1.25rem;
+        border-radius: 16px;
+    }
+
     .hero-overview-value {
-        font-size: 2.2rem;
+        font-size: clamp(1.8rem, 6vw, 2.3rem);
+        margin: 0.35rem 0 1.25rem 0;
     }
+
+    .hero-overview-actions {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.65rem;
+    }
+
+    .hero-overview-actions a,
+    .hero-overview-actions button {
+        width: 100%;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    .activity-card {
+        padding: 1.25rem 1rem;
+        border-radius: 16px;
+    }
+
+    .upcoming-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.25rem 1rem;
+        border-radius: 16px;
+    }
+
+    .upcoming-item {
+        width: 100%;
+        border-bottom: 1px solid var(--d-border);
+        padding-bottom: 0.75rem;
+    }
+
+    .upcoming-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .dash-body {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .hero-overview-card {
+        padding: 1.25rem 1rem;
+    }
+
+    .hero-overview-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+    }
+
+    .activity-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+    }
+}
+
+/* ========================================================
+   PAGE CONTAINER (Non-Dashboard Admin Pages)
+   Memberi jarak lega dan proporsional kanan-kiri
+   ======================================================== */
+.dash-page-container {
+    padding: 2.25rem 3rem 3.5rem 3rem;
+    width: 100%;
+    max-width: 1560px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+@media (max-width: 1200px) {
+    .dash-page-container {
+        padding: 2rem 2rem 3rem 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .dash-page-container {
+        padding: 1.25rem 1rem 2.5rem 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .dash-page-container {
+        padding: 1rem 0.75rem 2rem 0.75rem;
+    }
+}
+
+/* Rounded table khusus Daftar Tiket Wisata */
+.ticket-table-wrapper {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--d-border);
+}
+
+/* =========================================
+   GLOBAL ROUNDED TABLE - ALL ADMIN PAGES
+========================================= */
+
+/* Membuat seluruh pembungkus tabel admin rounded */
+.table-wrapper {
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    border: 1px solid var(--d-border);
+}
+
+/* Sudut tabel mengikuti pembungkus */
+.table-wrapper .data-table {
+    border-radius: 16px !important;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* Header tabel tetap mengikuti desain sebelumnya */
+.table-wrapper .data-table thead tr:first-child th:first-child {
+    border-top-left-radius: 15px;
+}
+
+.table-wrapper .data-table thead tr:first-child th:last-child {
+    border-top-right-radius: 15px;
 }

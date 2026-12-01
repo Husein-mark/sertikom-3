@@ -211,3 +211,198 @@ test('admin dapat melakukan CRUD tiket umum', function () {
 
     expect(Ticket::find($ticket->id))->toBeNull();
 });
+
+test('tiket paket keluarga dapat dipesan dengan komposisi dewasa, anak, dan lansia', function () {
+    $tDewasa = Ticket::firstOrCreate(['name' => 'Tiket Dewasa'], ['price' => 55000, 'description' => 'Dewasa', 'is_active' => true]);
+    $tAnak = Ticket::firstOrCreate(['name' => 'Tiket Anak'], ['price' => 35000, 'description' => 'Anak', 'is_active' => true]);
+    $tLansia = Ticket::firstOrCreate(['name' => 'Tiket Lansia'], ['price' => 25000, 'description' => 'Lansia', 'is_active' => true]);
+    $tKeluarga = Ticket::firstOrCreate(['name' => 'Tiket Paket Keluarga'], ['price' => 55000, 'description' => 'Keluarga', 'is_active' => true]);
+
+    expect($tKeluarga->isFamily())->toBeTrue();
+
+    // 1. Validasi: Gagal jika semua kuantitas 0
+    $failResponse = $this->post(route('tickets.order', $tKeluarga->id), [
+        'visit_date' => date('Y-m-d', strtotime('+3 days')),
+        'adult_qty' => 0,
+        'child_qty' => 0,
+        'elderly_qty' => 0,
+        'customer_name' => 'Keluarga Alwi',
+        'customer_email' => 'alwi@keluarga.com',
+        'customer_phone' => '081299998888',
+    ]);
+    $failResponse->assertSessionHas('error');
+
+    // 2. Sukses: 2 Dewasa, 2 Anak, 1 Lansia
+    $response = $this->post(route('tickets.order', $tKeluarga->id), [
+        'visit_date' => date('Y-m-d', strtotime('+3 days')),
+        'adult_qty' => 2,
+        'child_qty' => 2,
+        'elderly_qty' => 1,
+        'customer_name' => 'Keluarga Alwi',
+        'customer_email' => 'alwi@keluarga.com',
+        'customer_phone' => '081299998888',
+    ]);
+
+    $order = Order::where('customer_email', 'alwi@keluarga.com')->first();
+    expect($order)->not->toBeNull();
+    expect($order->isFamily())->toBeTrue();
+    expect($order->adult_qty)->toBe(2);
+    expect($order->child_qty)->toBe(2);
+    expect($order->elderly_qty)->toBe(1);
+    expect($order->quantity)->toBe(5); // 2 + 2 + 1 = 5
+    expect($order->total_price)->toBe(205000); // (2*55000) + (2*35000) + (1*25000) = 110000 + 70000 + 25000 = 205000
+    expect($order->getFamilyBreakdown())->toContain('2 Dewasa');
+    expect($order->getFamilyBreakdown())->toContain('2 Anak');
+    expect($order->getFamilyBreakdown())->toContain('1 Lansia');
+
+    $response->assertRedirect(route('orders.checkout', $order->id));
+});
+
+test('pelanggan hanya bisa menghapus riwayat pesanan yang sudah lunas (paid)', function () {
+    $user = User::create([
+        'name' => 'Pelanggan Hapus',
+        'email' => 'hapus@test.com',
+        'role' => 'customer',
+        'password' => bcrypt('password'),
+    ]);
+
+    $unpaidOrder = Order::create([
+        'order_number' => 'TRX-UNPAID-001',
+        'user_id' => $user->id,
+        'type' => 'general',
+        'visit_date' => date('Y-m-d'),
+        'quantity' => 1,
+        'unit_price' => 50000,
+        'total_price' => 50000,
+        'status' => 'unpaid',
+        'customer_name' => 'Pelanggan Hapus',
+        'customer_email' => 'hapus@test.com',
+        'customer_phone' => '08123',
+    ]);
+
+    $paidOrder = Order::create([
+        'order_number' => 'TRX-PAID-001',
+        'user_id' => $user->id,
+        'type' => 'general',
+        'visit_date' => date('Y-m-d'),
+        'quantity' => 1,
+        'unit_price' => 50000,
+        'total_price' => 50000,
+        'status' => 'paid',
+        'customer_name' => 'Pelanggan Hapus',
+        'customer_email' => 'hapus@test.com',
+        'customer_phone' => '08123',
+    ]);
+
+    // 1. Coba hapus yang belum lunas -> DITOLAK
+    $this->actingAs($user)->delete(route('orders.destroy', $unpaidOrder->id))
+        ->assertRedirect(route('orders.history'))
+        ->assertSessionHas('error');
+
+    expect(Order::find($unpaidOrder->id))->not->toBeNull();
+
+    // 2. Coba hapus yang sudah lunas -> DIIZINKAN & BERHASIL DIHAPUS
+    $this->actingAs($user)->delete(route('orders.destroy', $paidOrder->id))
+        ->assertRedirect(route('orders.history'))
+        ->assertSessionHas('success');
+
+    expect(Order::find($paidOrder->id))->toBeNull();
+});
+
+test('admin dapat menghapus pesanan dan pengajuan sekolah', function () {
+    $admin = User::create([
+        'name' => 'Admin Hapus',
+        'email' => 'adminhapus@test.com',
+        'role' => 'admin',
+        'password' => bcrypt('password'),
+    ]);
+
+    $order = Order::create([
+        'order_number' => 'TRX-ADM-DEL',
+        'type' => 'general',
+        'visit_date' => date('Y-m-d'),
+        'quantity' => 2,
+        'unit_price' => 50000,
+        'total_price' => 100000,
+        'status' => 'unpaid',
+        'customer_name' => 'Admin Test Del',
+        'customer_email' => 'adm@test.com',
+        'customer_phone' => '081',
+    ]);
+
+    $schoolOrder = Order::create([
+        'order_number' => 'SCH-ADM-DEL',
+        'type' => 'school',
+        'visit_date' => date('Y-m-d'),
+        'quantity' => 20,
+        'unit_price' => 40000,
+        'total_price' => 800000,
+        'status' => 'pending_approval',
+        'customer_name' => 'Guru',
+        'customer_email' => 'guru@test.com',
+        'customer_phone' => '081',
+        'school_name' => 'SMP Hapus',
+    ]);
+
+    // Admin hapus order
+    $this->actingAs($admin)->delete(route('admin.orders.destroy', $order->id))
+        ->assertRedirect(route('admin.orders.index'))
+        ->assertSessionHas('success');
+
+    expect(Order::find($order->id))->toBeNull();
+
+    // Admin hapus pengajuan sekolah
+    $this->actingAs($admin)->delete(route('admin.school.destroy', $schoolOrder->id))
+        ->assertRedirect(route('admin.school.index'))
+        ->assertSessionHas('success');
+
+    expect(Order::find($schoolOrder->id))->toBeNull();
+});
+
+test('pencarian dan filter riwayat pemesanan pelanggan serta admin berfungsi', function () {
+    $user = User::create([
+        'name' => 'User Filter',
+        'email' => 'filter@test.com',
+        'role' => 'customer',
+        'password' => bcrypt('password'),
+    ]);
+
+    $admin = User::create([
+        'name' => 'Admin Filter',
+        'email' => 'adminfilter@test.com',
+        'role' => 'admin',
+        'password' => bcrypt('password'),
+    ]);
+
+    Order::create([
+        'order_number' => 'TRX-SEARCH-999',
+        'user_id' => $user->id,
+        'type' => 'general',
+        'visit_date' => date('Y-m-d'),
+        'quantity' => 2,
+        'unit_price' => 50000,
+        'total_price' => 100000,
+        'status' => 'paid',
+        'customer_name' => 'UnikSearchName',
+        'customer_email' => 'filter@test.com',
+        'customer_phone' => '081',
+    ]);
+
+    // Pelanggan cari dengan search keyword
+    $this->actingAs($user)
+        ->get(route('orders.history', ['search' => 'SEARCH-999']))
+        ->assertStatus(200)
+        ->assertSee('TRX-SEARCH-999');
+
+    // Pelanggan filter status paid
+    $this->actingAs($user)
+        ->get(route('orders.history', ['status' => 'paid']))
+        ->assertStatus(200)
+        ->assertSee('TRX-SEARCH-999');
+
+    // Admin cari order
+    $this->actingAs($admin)
+        ->get(route('admin.orders.index', ['search' => 'UnikSearchName']))
+        ->assertStatus(200)
+        ->assertSee('TRX-SEARCH-999');
+});

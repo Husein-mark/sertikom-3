@@ -4,39 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@yield('title', 'The Nice Park Rumpin')</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}"/>
+    <link rel="stylesheet" href="{{ asset('css/navbar.css') }}"/>
     @stack('styles')
 </head>
 <body>
 
-    <!-- NAVBAR (WIX WH-1064 MINIMAL CLEAN THEME) -->
-    <nav class="navbar">
-        <div class="container nav-container">
-            <a href="{{ url('/') }}" class="brand-logo">the nice park</a>
-
-            <ul class="nav-menu">
-                <li><a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">Beranda</a></li>
-                <li><a href="{{ route('tickets.index') }}" class="{{ request()->is('tickets*') ? 'active' : '' }}">Katalog Tiket</a></li>
-                <li><a href="{{ route('school.index') }}" class="{{ request()->is('school*') ? 'active' : '' }}">Paket Sekolah</a></li>
-                <li><a href="{{ route('orders.history') }}" class="{{ request()->is('orders*') ? 'active' : '' }}">Pesanan Saya</a></li>
-                @auth
-                    @if(Auth::user()->isAdmin())
-                        <li><a href="{{ route('admin.dashboard') }}">Portal Admin</a></li>
-                    @endif
-                    <li><span class="user-greeting">{{ Auth::user()->name }}</span></li>
-                    <li>
-                        <form action="{{ route('logout') }}" method="POST" style="display: inline;">
-                            @csrf
-                            <button type="submit" class="nav-logout-btn">Keluar</button>
-                        </form>
-                    </li>
-                @else
-                    <li><a href="{{ route('login') }}">Log In</a></li>
-                    <li><a href="{{ route('register') }}">Daftar</a></li>
-                @endauth
-            </ul>
-        </div>
-    </nav>
+    @include('partials.navbar')
 
     <!-- CONTENT -->
     <main class="page-wrapper">
@@ -95,7 +69,6 @@
                         @else
                             <li><a href="{{ route('orders.history') }}">Pesanan Saya</a></li>
                         @endguest
-                        <li><a href="{{ route('admin.dashboard') }}">Portal Pengelola</a></li>
                     </ul>
                 </div>
             </div>
@@ -106,6 +79,23 @@
         </div>
     </footer>
 
+    <script>
+        const navToggle = document.getElementById('navToggle');
+        const navMenu = document.getElementById('navMenu');
+        if (navToggle && navMenu) {
+            navToggle.addEventListener('click', function() {
+                navToggle.classList.toggle('open');
+                navMenu.classList.toggle('active');
+            });
+            // Close when link clicked
+            navMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navToggle.classList.remove('open');
+                    navMenu.classList.remove('active');
+                });
+            });
+        }
+    </script>
     @stack('scripts')
 </body>
 </html>

@@ -31,4 +31,9 @@ class Ticket extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    public function isFamily(): bool
+    {
+        return str_contains(strtolower($this->name), 'keluarga');
+    }
 }

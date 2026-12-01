@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/dashboard-pro.css') }}" />
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
     @stack('styles')
 </head>
 <body class="dashboard-pro-body">
@@ -70,6 +72,20 @@
                 </svg>
             </a>
 
+            <a href="{{ route('admin.revenues.index') }}" class="dash-nav-item {{ request()->routeIs('admin.revenues*') ? 'active' : '' }}" title="Manajemen Pendapatan Admin">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+            </a>
+
+            <a href="{{ route('admin.discounts.index') }}" class="dash-nav-item {{ request()->routeIs('admin.discounts*') ? 'active' : '' }}" title="Aturan Diskon & Voucher Promo">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+            </a>
+
             <a href="{{ url('/') }}" class="dash-nav-item" target="_blank" title="Buka Website">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -120,30 +136,31 @@
                 <a href="{{ route('admin.tickets.index') }}" class="dash-pill {{ request()->routeIs('admin.tickets*') ? 'active' : '' }}">
                     Katalog Tiket
                 </a>
+                <a href="{{ route('admin.revenues.index') }}" class="dash-pill {{ request()->routeIs('admin.revenues*') ? 'active' : '' }}">
+                    Pendapatan
+                </a>
+                <a href="{{ route('admin.discounts.index') }}" class="dash-pill {{ request()->routeIs('admin.discounts*') ? 'active' : '' }}">
+                    Diskon &amp; Voucher
+                </a>
             </div>
 
             <!-- User Menu Right -->
             <div class="dash-user-menu">
-                <div class="dash-avatar" style="background: linear-gradient(135deg, #ff3b20 0%, #751206 100%);">
-                    ADM
+                <div class="dash-avatar">
+                    {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
                 </div>
                 <div class="dash-user-name">
-                    {{ Auth::user()->name ?? 'Administrator' }}
+                    Administrator The Nice Park
                 </div>
             </div>
         </header>
 
-        <!-- FLASH MESSAGES -->
+        <!-- FLASH MESSAGES handled via SweetAlert2 -->
         @if(session('success'))
-            <div style="margin: 1.5rem 2rem 0 2rem; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; padding: 0.85rem 1.25rem; border-radius: 12px; font-size: 0.85rem;">
-                {{ session('success') }}
-            </div>
+            <div id="flash-success" data-message="{{ session('success') }}" style="display:none;"></div>
         @endif
-
         @if(session('error'))
-            <div style="margin: 1.5rem 2rem 0 2rem; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; padding: 0.85rem 1.25rem; border-radius: 12px; font-size: 0.85rem;">
-                {{ session('error') }}
-            </div>
+            <div id="flash-error" data-message="{{ session('error') }}" style="display:none;"></div>
         @endif
 
         <!-- PAGE CONTENT -->
@@ -152,6 +169,79 @@
 
 </div>
 
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script>
+    // Global SweetAlert2 config (dark theme matching app)
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3500,
+        timerProgressBar: true,
+        background: '#141c2e',
+        color: '#ffffff',
+        iconColor: '#34d399',
+    });
+
+    // Show flash messages
+    const successEl = document.getElementById('flash-success');
+    if (successEl) {
+        Toast.fire({ icon: 'success', title: successEl.dataset.message });
+    }
+    const errorEl = document.getElementById('flash-error');
+    if (errorEl) {
+        Toast.fire({ icon: 'error', title: errorEl.dataset.message, iconColor: '#f87171' });
+    }
+
+    // Global confirm delete helper
+    window.confirmDelete = function(formId, itemName) {
+        Swal.fire({
+            title: 'Hapus Data?',
+            html: 'Data <strong>' + itemName + '</strong> akan dihapus permanen dan tidak dapat dikembalikan.',
+            icon: 'warning',
+            background: '#141c2e',
+            color: '#ffffff',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#374151',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById(formId).submit();
+            }
+        });
+    };
+
+    // Global confirm action helper (approve/reject)
+    window.confirmAction = function(formId, title, text, confirmText, confirmColor, actionValue) {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'question',
+            background: '#141c2e',
+            color: '#ffffff',
+            showCancelButton: true,
+            confirmButtonColor: confirmColor || '#16a34a',
+            cancelButtonColor: '#374151',
+            confirmButtonText: confirmText || 'Ya, Lanjutkan',
+            cancelButtonText: 'Batal',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.getElementById(formId);
+                // Set action value if provided (for approve/reject forms)
+                if (actionValue) {
+                    const input = document.getElementById(formId.replace('form', '') + 'action-input') ||
+                                  form.querySelector('input[name="action"]') ||
+                                  document.getElementById('school-action-input');
+                    if (input) input.value = actionValue;
+                }
+                form.submit();
+            }
+        });
+    };
+</script>
 @stack('scripts')
 </body>
 </html>

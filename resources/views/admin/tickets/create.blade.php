@@ -4,6 +4,7 @@
 @section('page-title', 'Tambah Kategori Tiket')
 
 @section('content')
+<div class="dash-page-container">
 <div class="page-header">
     <div>
         <h1 class="page-title">Tambah Tiket Baru</h1>
@@ -62,5 +63,6 @@
             </div>
         </form>
     </div>
+</div>
 </div>
 @endsection

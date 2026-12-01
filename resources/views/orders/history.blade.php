@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700;800;900&family=Wix+Madefor+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('css/dashboard-pro.css') }}" />
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
 </head>
 <body class="dashboard-pro-body">
 
@@ -41,7 +43,7 @@
                 </svg>
             </a>
 
-            <a href="{{ route('school.index') }}" class="dash-nav-item" title="Paket Sekolah & Rombongan">
+            <a href="{{ route('school.index') }}" class="dash-nav-item" title="Paket Sekolah &amp; Rombongan">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
                     <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
@@ -92,7 +94,7 @@
                 $totalPaidAmount = $orders->where('status', 'paid')->sum('total_price');
             @endphp
             <div class="dash-filter-pills">
-                <a href="{{ route('orders.history') }}" class="dash-pill {{ empty($status) ? 'active' : '' }}">
+                <a href="{{ route('orders.history') }}" class="dash-pill {{ empty($status) && empty($search) ? 'active' : '' }}">
                     Semua ({{ $totalOrders }})
                 </a>
                 <a href="{{ route('orders.history', ['status' => 'unpaid']) }}" class="dash-pill {{ $status === 'unpaid' ? 'active' : '' }}">
@@ -117,11 +119,12 @@
             </div>
         </header>
 
-        <!-- FLASH NOTIFICATIONS -->
+        <!-- FLASH NOTIFICATIONS handled by SweetAlert2 -->
         @if(session('success'))
-            <div style="margin: 1.5rem 2rem 0 2rem; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; padding: 0.85rem 1.25rem; border-radius: 12px; font-size: 0.85rem;">
-                {{ session('success') }}
-            </div>
+            <div id="flash-success" data-message="{{ session('success') }}" style="display:none;"></div>
+        @endif
+        @if(session('error'))
+            <div id="flash-error" data-message="{{ session('error') }}" style="display:none;"></div>
         @endif
 
         <!-- DASHBOARD BODY (2 COLUMNS: LEFT 68% / RIGHT 32%) -->
@@ -130,7 +133,7 @@
             <!-- LEFT COLUMN -->
             <div class="dash-col-left">
 
-                <!-- HERO OVERVIEW CARD (Matching Screenshot Layout, Clean, NO White Corner Cards) -->
+                <!-- HERO OVERVIEW CARD -->
                 <div class="hero-overview-card">
                     <div class="hero-overview-header">
                         <span class="hero-overview-label">Total Pembayaran Lunas</span>
@@ -158,6 +161,29 @@
                         <span style="font-size: 0.75rem; color: var(--d-muted);">Total: {{ $orders->count() }} Data</span>
                     </div>
 
+                    <!-- Search Bar -->
+                    <form action="{{ route('orders.history') }}" method="GET" style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center;">
+                        @if(!empty($status))
+                            <input type="hidden" name="status" value="{{ $status }}" />
+                        @endif
+                        <input
+                            type="text"
+                            name="search"
+                            value="{{ $search ?? '' }}"
+                            placeholder="Cari no. order, nama tiket / sekolah..."
+                            style="flex: 1; min-width: 140px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #ffffff; padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.82rem; outline: none; box-sizing: border-box;"
+                        />
+                        <button type="submit" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #fff; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.82rem; cursor: pointer;">
+                            Cari
+                        </button>
+                        @if(!empty($search))
+                            <a href="{{ route('orders.history', $status ? ['status' => $status] : []) }}"
+                               style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #a5a5b5; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.82rem; text-decoration: none;">
+                                Reset
+                            </a>
+                        @endif
+                    </form>
+
                     <div style="overflow-x: auto;">
                         <table class="dash-table">
                             <thead>
@@ -182,7 +208,11 @@
                                         <td>
                                             @if($order->isGeneral())
                                                 <div style="font-weight: 600; color: #ffffff;">{{ $order->ticket->name ?? 'Tiket Masuk' }}</div>
-                                                <div style="font-size: 0.72rem; color: var(--d-muted);">{{ $order->quantity }} Pengunjung Umum</div>
+                                                @if($order->isFamily())
+                                                    <div style="font-size: 0.72rem; color: #ff8c7a;">{{ $order->quantity }} Orang ({{ $order->getFamilyBreakdown() }})</div>
+                                                @else
+                                                    <div style="font-size: 0.72rem; color: var(--d-muted);">{{ $order->quantity }} Pengunjung Umum</div>
+                                                @endif
                                             @else
                                                 <div style="font-weight: 600; color: #ffffff;">{{ $order->school_name }}</div>
                                                 <div style="font-size: 0.72rem; color: var(--d-muted);">{{ $order->package->name ?? 'Paket Sekolah' }} ({{ $order->quantity }} Siswa)</div>
@@ -203,29 +233,63 @@
                                         </td>
                                         <td style="font-family: 'Wix Madefor Display', sans-serif; font-weight: 700; color: #ffffff;">
                                             IDR {{ number_format($order->total_price, 0, ',', '.') }}
+                                            @if($order->hasDiscount())
+                                                <div style="font-size: 0.7rem; color: #34d399; font-weight: 600;">
+                                                    Hemat IDR {{ number_format($order->discount_amount, 0, ',', '.') }}
+                                                </div>
+                                            @endif
                                         </td>
                                         <td>
-                                            @if($order->status === 'paid')
-                                                <a href="{{ route('orders.eticket', $order->id) }}" class="dash-btn-primary" style="padding: 0.4rem 0.95rem; font-size: 0.75rem;">
-                                                    Buka E-Ticket
-                                                </a>
-                                            @elseif(in_array($order->status, ['unpaid', 'approved']))
-                                                <a href="{{ route('orders.checkout', $order->id) }}" class="dash-btn-primary" style="padding: 0.4rem 0.95rem; font-size: 0.75rem;">
-                                                    Bayar Midtrans
-                                                </a>
-                                            @elseif($order->status === 'pending_approval')
-                                                <span style="font-size: 0.72rem; color: var(--d-sub);">Menunggu Kuota</span>
-                                            @else
-                                                <span style="font-size: 0.72rem; color: var(--d-muted);">-</span>
-                                            @endif
+                                            <div style="display: inline-flex; gap: 0.5rem; align-items: center; white-space: nowrap;">
+                                                @if($order->status === 'paid')
+                                                    <a href="{{ route('orders.eticket', $order->id) }}" class="dash-btn-primary" style="padding: 0.4rem 0.95rem; font-size: 0.75rem;">
+                                                        Buka E-Ticket
+                                                    </a>
+                                                    <!-- Tombol Hapus (Hanya untuk pesanan yang sudah lunas) -->
+                                                    <button type="button"
+                                                        class="dash-btn-danger"
+                                                        style="padding: 0.4rem 0.95rem; font-size: 0.75rem;"
+                                                        onclick="confirmDeleteOrder('delete-order-{{ $order->id }}', '{{ addslashes($order->order_number) }}')">
+                                                        Hapus
+                                                    </button>
+                                                    <form id="delete-order-{{ $order->id }}" action="{{ route('orders.destroy', $order->id) }}" method="POST" style="display:none;">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                    </form>
+                                                @elseif(in_array($order->status, ['unpaid', 'approved']))
+                                                    <a href="{{ route('orders.checkout', $order->id) }}" class="dash-btn-primary" style="padding: 0.4rem 0.95rem; font-size: 0.75rem;">
+                                                        Bayar 
+                                                    </a>
+                                                @elseif($order->status === 'pending_approval')
+                                                    <span style="font-size: 0.72rem; color: var(--d-sub);">Menunggu Kuota</span>
+                                                @else
+                                                    <span style="font-size: 0.72rem; color: var(--d-muted);">-</span>
+                                                @endif
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="6" style="text-align: center; padding: 3rem 1rem; color: var(--d-muted);">
-                                            <div style="font-weight: 700; color: #ffffff; margin-bottom: 0.35rem;">Belum Ada Riwayat Pesanan</div>
-                                            <div style="font-size: 0.8rem; margin-bottom: 1rem;">Mulai jelajahi tiket wisata alam terbuka dan edukasi The Nice Park Rumpin.</div>
-                                            <a href="{{ route('tickets.index') }}" class="dash-btn-primary" style="padding: 0.5rem 1.25rem;">Pesan Tiket Sekarang</a>
+                                            <div style="font-weight: 700; color: #ffffff; margin-bottom: 0.35rem;">
+                                                @if(!empty($search))
+                                                    Tidak Ada Hasil Pencarian
+                                                @else
+                                                    Belum Ada Riwayat Pesanan
+                                                @endif
+                                            </div>
+                                            <div style="font-size: 0.8rem; margin-bottom: 1rem;">
+                                                @if(!empty($search))
+                                                    Coba gunakan kata kunci lain atau reset pencarian.
+                                                @else
+                                                    Mulai jelajahi tiket wisata alam terbuka dan edukasi The Nice Park Rumpin.
+                                                @endif
+                                            </div>
+                                            @if(!empty($search))
+                                                <a href="{{ route('orders.history') }}" class="dash-btn-primary" style="padding: 0.5rem 1.25rem;">Reset Pencarian</a>
+                                            @else
+                                                <a href="{{ route('tickets.index') }}" class="dash-btn-primary" style="padding: 0.5rem 1.25rem;">Pesan Tiket Sekarang</a>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforelse
@@ -315,7 +379,7 @@
                 <!-- WIDGET 3: Panduan Check-in E-Ticket QR -->
                 <div class="dash-info-card">
                     <div class="dash-info-badge">
-                        <span>✦</span> PANDUAN RESMI
+                        PANDUAN RESMI
                     </div>
                     <div class="dash-info-title">
                         Check-in Gerbang Otomatis
@@ -324,7 +388,7 @@
                         Tunjukkan kode QR e-ticket yang telah lunas langsung dari layar HP Anda kepada petugas gerbang masuk The Nice Park Rumpin tanpa perlu antre di loket.
                     </div>
                     <a href="{{ route('tickets.index') }}" class="dash-btn-primary" style="width: 100%; box-sizing: border-box; justify-content: center; font-size: 0.8rem; padding: 0.65rem 1rem;">
-                        Pesan Tiket Tambahan &rarr;
+                        Pesan Tiket Tambahan
                     </a>
                 </div>
 
@@ -334,6 +398,52 @@
     </div>
 
 </div>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script>
+    // Toast config
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3500,
+        timerProgressBar: true,
+        background: '#1a1f2e',
+        color: '#ffffff',
+        iconColor: '#34d399',
+    });
+
+    // Flash messages
+    const successEl = document.getElementById('flash-success');
+    if (successEl) {
+        Toast.fire({ icon: 'success', title: successEl.dataset.message });
+    }
+    const errorEl = document.getElementById('flash-error');
+    if (errorEl) {
+        Toast.fire({ icon: 'error', title: errorEl.dataset.message, iconColor: '#f87171' });
+    }
+
+    // Confirm delete order (pelanggan)
+    function confirmDeleteOrder(formId, orderNumber) {
+        Swal.fire({
+            title: 'Hapus Riwayat Pesanan?',
+            html: 'Pesanan <strong style="color:#fff;">' + orderNumber + '</strong> akan dihapus dari riwayat Anda secara permanen.',
+            icon: 'warning',
+            background: '#1a1f2e',
+            color: '#ffffff',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#374151',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById(formId).submit();
+            }
+        });
+    }
+</script>
 
 </body>
 </html>

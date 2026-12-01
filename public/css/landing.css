@@ -1,13 +1,5 @@
-/* ========================================================
-   THE NICE PARK RUMPIN - OFFICIAL TICKETING PORTAL
-   Precision Wix wh-1064 Dark Design System:
-   - Official Wix Typography: Wix Madefor Display & Wix Madefor Text
-   - Minimalist Dark Architecture: Pitch Black (#000000), Deep Gray (#080808, #0d0d0d)
-   - High-Contrast Accent Orange: #ff5000 (Hover: #e04600)
-   - Clean 1px Precision Borders (#1a1a1a, #262626)
-   - Video / Photo Cinematic Hero with Dark Blend
-   ======================================================== */
 
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700;800;900&family=Wix+Madefor+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root {
@@ -73,7 +65,7 @@ a {
 
 .container {
     width: 92%;
-    max-w: 1200px;
+    max-width: 1200px;
     max-width: 1200px;
     margin: 0 auto;
 }
@@ -99,12 +91,31 @@ a {
 }
 
 .brand-logo {
-    font-family: var(--font-display);
-    font-size: 1.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Outfit', sans-serif !important;
+    font-size: 1.65rem;
     font-weight: 800;
     color: #ffffff;
     letter-spacing: -0.02em;
-    text-transform: lowercase;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.brand-logo span {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+}
+
+.brand-logo img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #ffffff;
+    flex-shrink: 0;
 }
 
 .nav-links {
@@ -115,9 +126,16 @@ a {
     margin-left: auto;
 }
 
+.nav-links a {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+}
+
 .nav-links li a,
 .nav-link-btn {
-    font-family: var(--font-text);
+    font-family: 'Outfit', sans-serif;
     font-size: 0.9rem;
     font-weight: 500;
     color: #ffffff;
@@ -519,6 +537,12 @@ a {
     gap: 1.5rem;
 }
 
+.cards-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
 .item-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-subtle);
@@ -820,12 +844,89 @@ a {
     }
 }
 
+.nav-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 26px;
+    height: 18px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 100;
+}
+
+.nav-toggle span {
+    width: 100%;
+    height: 2px;
+    background-color: #ffffff;
+    border-radius: 2px;
+    transition: all 0.25s ease;
+}
+
+.nav-toggle.open span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+}
+
+.nav-toggle.open span:nth-child(2) {
+    opacity: 0;
+}
+
+.nav-toggle.open span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+}
+
 @media (max-width: 768px) {
+    .nav-toggle {
+        display: flex;
+        margin-left: auto;
+    }
+
     .nav-links {
         display: none;
+        position: fixed;
+        top: 72px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(6, 7, 10, 0.98);
+        backdrop-filter: blur(16px);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 2rem 1.5rem;
+        gap: 1.25rem;
+        z-index: 95;
+        overflow-y: auto;
     }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+    .nav-links li {
+        width: 100%;
+    }
+
+    .nav-links a {
+        font-size: 1.05rem;
+        font-weight: 600;
+        display: block;
+        width: 100%;
+        padding: 0.65rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-link-btn {
+        font-size: 1.05rem;
+        padding: 0.65rem 0;
+        width: 100%;
+        text-align: left;
+    }
+
     .category-grid,
-    .cards-grid {
+    .cards-grid,
+    .cards-grid-2 {
         grid-template-columns: 1fr;
     }
     .pillars-grid-4,
@@ -844,4 +945,58 @@ a {
         flex-direction: column;
         align-items: flex-start;
     }
+}
+
+
+/* =========================================
+   GLOBAL ROUNDED - LANDING PAGE
+========================================= */
+
+/* Kartu kategori tiket */
+.category-card {
+    border-radius: 20px !important;
+    overflow: hidden;
+}
+
+/* Kartu tiket */
+.item-card {
+    border-radius: 20px !important;
+    overflow: hidden;
+}
+
+/* Kartu standar / informasi */
+.standard-card {
+    border-radius: 20px !important;
+    overflow: hidden;
+}
+
+/* Kartu fitur */
+.pillar-col {
+    border-radius: 18px !important;
+    overflow: hidden;
+}
+
+/* Kartu langkah atau tahapan */
+.step-card {
+    border-radius: 18px !important;
+    overflow: hidden;
+}
+
+/* Banner ajakan */
+.cta-banner {
+    border-radius: 24px !important;
+    overflow: hidden;
+}
+
+/* Area media pada hero */
+.hero-media-wrapper {
+    border-radius: 24px !important;
+    overflow: hidden;
+}
+
+/* Gambar di dalam kartu mengikuti sudut kartu */
+.category-card img,
+.item-card img,
+.standard-card img {
+    border-radius: inherit;
 }

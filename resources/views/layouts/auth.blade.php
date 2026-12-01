@@ -57,6 +57,15 @@
             border-top: 1px solid var(--border-color);
             padding-top: 1.25rem;
         }
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 1.25rem 0.75rem;
+                align-items: flex-start;
+            }
+            .auth-box {
+                padding: 1.5rem 1.15rem;
+            }
+        }
     </style>
 </head>
 <body>

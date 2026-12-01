@@ -50,7 +50,7 @@ class OrderController extends Controller
     public function history(Request $request)
     {
         $userId = Auth::id();
-        
+
         // Eager Loading relasi ticket, package, eTicket, latestPayment untuk mencegah N+1 Query
         $query = Order::with(['ticket', 'package', 'eTicket', 'latestPayment'])
             ->latest();
@@ -59,7 +59,7 @@ class OrderController extends Controller
             $query->where('user_id', $userId);
         }
 
-        // Filter tab
+        // Filter tab status
         $status = $request->query('status');
         if ($status === 'unpaid') {
             $query->whereIn('status', ['unpaid', 'approved']);
@@ -69,9 +69,20 @@ class OrderController extends Controller
             $query->where('status', 'paid');
         }
 
+        // Filter pencarian
+        $search = $request->query('search');
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('order_number', 'like', "%{$search}%")
+                    ->orWhere('school_name', 'like', "%{$search}%")
+                    ->orWhereHas('ticket', fn ($t) => $t->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('package', fn ($p) => $p->where('name', 'like', "%{$search}%"));
+            });
+        }
+
         $orders = $query->get();
 
-        return view('orders.history', compact('orders', 'status'));
+        return view('orders.history', compact('orders', 'status', 'search'));
     }
 
     /**
@@ -83,12 +94,12 @@ class OrderController extends Controller
         $order = Order::with(['ticket', 'package', 'eTicket', 'latestPayment'])->findOrFail($id);
 
         // Verifikasi ketat server: E-ticket hanya tampil jika status PAID
-        if (!$order->isPaid()) {
+        if (! $order->isPaid()) {
             return redirect()->route('orders.checkout', $order->id)->with('error', 'E-Ticket belum aktif karena pembayaran belum terverifikasi lunas.');
         }
 
         // Jika eTicket record belum tergenerate, buat sekarang via service
-        if (!$order->eTicket) {
+        if (! $order->eTicket) {
             $order = $this->midtransService->handlePaymentSuccess($order, 'midtrans');
         }
 
@@ -125,12 +136,12 @@ class OrderController extends Controller
         $paymentType = $payload['payment_type'] ?? 'midtrans';
         $transactionId = $payload['transaction_id'] ?? null;
 
-        if (!$orderNumber) {
+        if (! $orderNumber) {
             return response()->json(['message' => 'Order ID is required'], 400);
         }
 
         $order = Order::where('order_number', $orderNumber)->first();
-        if (!$order) {
+        if (! $order) {
             return response()->json(['message' => 'Order not found'], 404);
         }
 
@@ -172,10 +183,11 @@ class OrderController extends Controller
 
                 if ($statusCode == '200' || in_array($transactionStatus, ['settlement', 'capture'])) {
                     $this->midtransService->handlePaymentSuccess($order, 'midtrans');
+
                     return redirect()->route('orders.eticket', $order->id)->with('success', 'Pembayaran berhasil diverifikasi! E-ticket resmi telah diterbitkan.');
                 }
 
-                return redirect()->route('orders.checkout', $order->id)->with('error', 'Status transaksi saat ini: ' . ($transactionStatus ?: 'menunggu konfirmasi pembayaran'));
+                return redirect()->route('orders.checkout', $order->id)->with('error', 'Status transaksi saat ini: '.($transactionStatus ?: 'menunggu konfirmasi pembayaran'));
             }
         }
 
@@ -196,5 +208,23 @@ class OrderController extends Controller
         }
 
         return redirect()->route('orders.checkout', $order->id)->with('error', 'Pembayaran belum terdeteksi lunas pada sistem Midtrans. Jika sudah membayar via QRIS/VA sandbox, silakan klik tombol Cek Status kembali.');
+    }
+
+    /**
+     * Hapus Riwayat Pesanan oleh Pelanggan
+     * Sesuai ketentuan, hanya pesanan yang sudah lunas (paid) yang dapat dihapus dari riwayat.
+     */
+    public function destroy($id)
+    {
+        $order = Order::where('user_id', Auth::id())->findOrFail($id);
+
+        // Hanya izinkan hapus jika sudah lunas
+        if ($order->status !== 'paid') {
+            return redirect()->route('orders.history')->with('error', 'Hanya pesanan yang sudah lunas yang dapat dihapus dari riwayat.');
+        }
+
+        $order->delete();
+
+        return redirect()->route('orders.history')->with('success', 'Riwayat pesanan berhasil dihapus.');
     }
 }

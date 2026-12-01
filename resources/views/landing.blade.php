@@ -4,50 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The Nice Park Rumpin</title>
-    <!-- Wix Official Design Typography -->
+    <!-- Wix Official Design Typography -->  
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700;800;900&family=Wix+Madefor+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="{{ asset('css/landing.css') }}" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/landing.css') }}"/>
+    <link rel="stylesheet" href="{{ asset('css/navbar.css') }}"/>
 </head>
 <body>
 
-    <!-- NAVBAR (SINGLE CLEAN NAVBAR, NO TOP BAR, NO LOGO ICON, LOGIN INTEGRATED) -->
-    <nav class="navbar">
-        <div class="container nav-container">
-            <a href="{{ url('/') }}" class="brand-logo">Nice Park Rumpin</a>
-
-            <ul class="nav-links">
-                <li><a href="#tickets">Katalog Tiket</a></li>
-                <li><a href="#school">Paket Sekolah</a></li>
-                <li><a href="#keunggulan">Fasilitas</a></li>
-                <li><a href="#lokasi">Lokasi &amp; Info</a></li>
-                @auth
-                    @if(Auth::user()->isAdmin())
-                        <li><a href="{{ route('admin.dashboard') }}">Portal Admin</a></li>
-                    @endif
-                    <li><a href="{{ route('orders.history') }}">{{ Auth::user()->name }}</a></li>
-                    <li>
-                        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-                            @csrf
-                            <button type="submit" class="nav-link-btn">Keluar</button>
-                        </form>
-                    </li>
-                @else
-                    <li><a href="{{ route('login') }}">Log In</a></li>
-                @endauth
-            </ul>
-        </div>
-    </nav>
+    @include('partials.navbar')
 
     <!-- 3. HERO SECTION WITH VIDEO / PHOTO BACKGROUND -->
     <section class="hero-wix">
         <!-- Background Media Container (Photo / Video Background) -->
         <div class="hero-media-wrapper">
-            <video id="heroVideo" class="hero-video" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80">
+            <video id="heroVideo" class="hero-video" autoplay muted loop playsinline poster="https://thenice.co.id/assets/img/uploads/1756349315_5d3acd1980.png">
                 <source src="https://assets.mixkit.co/videos/preview/mixkit-forest-stream-in-the-sunlight-529-large.mp4" type="video/mp4" />
             </video>
-            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80" alt="The Nice Park Rumpin" class="hero-bg-img" id="heroFallbackImg" style="display:none;" />
+            <img src="https://thenice.co.id/assets/img/uploads/1756349315_5d3acd1980.png" alt="The Nice Park Rumpin" class="hero-bg-img" id="heroFallbackImg" style="display:none;" />
         </div>
 
         <!-- Cinematic Gradient Overlay -->
@@ -129,7 +105,7 @@
                     </div>
                     <a href="#tickets" class="category-card-footer">
                         <span>Pilih Tiket Mandiri</span>
-                        <span class="category-card-arrow">&rarr;</span>
+                        <span class="category-card-arrow"></span>
                     </a>
                 </div>
 
@@ -143,7 +119,7 @@
                     </div>
                     <a href="#school" class="category-card-footer">
                         <span>Lihat Paket Sekolah</span>
-                        <span class="category-card-arrow">&rarr;</span>
+                        <span class="category-card-arrow"></span>
                     </a>
                 </div>
 
@@ -157,7 +133,7 @@
                     </div>
                     <a href="#school" class="category-card-footer">
                         <span>Ajukan Rombongan</span>
-                        <span class="category-card-arrow">&rarr;</span>
+                        <span class="category-card-arrow"></span>
                     </a>
                 </div>
             </div>
@@ -219,16 +195,16 @@
                     <div class="section-eyebrow">KATALOG RESMI TIKET MASUK</div>
                     <h2 class="section-title">Pilihan Tiket Wisata Reguler</h2>
                 </div>
-                <a href="{{ route('tickets.index') }}" class="btn btn-secondary btn-sm">Lihat Semua Tiket &rarr;</a>
+                <a href="{{ route('tickets.index') }}" class="btn btn-secondary btn-sm">Lihat Semua Tiket </a>
             </div>
 
-            <div class="cards-grid">
+            <div class="cards-grid-2">
                 @forelse($tickets as $index => $ticket)
-                    <div class="item-card {{ $index === 1 ? 'highlight' : '' }}">
+                    <div class="item-card {{ $ticket->isFamily() || $index === 1 ? 'highlight' : '' }}">
                         <div>
                             <div class="card-top">
                                 <span class="card-badge">
-                                    {{ $index === 0 ? 'BEST SELLER' : ($index === 1 ? 'FAVORIT KELUARGA' : 'TARIF KHUSUS') }}
+                                    {{ $ticket->isFamily() ? 'PAKET KELUARGA' : ($index === 0 ? 'BEST SELLER' : ($index === 1 ? 'FAVORIT PENGUNJUNG' : 'TARIF KHUSUS')) }}
                                 </span>
                                 <span class="card-code">TK-0{{ $index + 1 }}</span>
                             </div>
@@ -237,11 +213,17 @@
                             <p class="card-summary">{{ $ticket->description }}</p>
 
                             <div class="card-price-box">
-                                <div class="price-label">Harga Tiket</div>
+                                <div class="price-label">{{ $ticket->isFamily() ? 'Skema Tarif' : 'Harga Tiket' }}</div>
                                 <div>
-                                    <span class="price-currency">IDR</span>
-                                    <span class="price-number">{{ number_format($ticket->price, 0, ',', '.') }}</span>
-                                    <span class="price-unit">/ orang</span>
+                                    @if($ticket->isFamily())
+                                        <span class="price-currency">TARIF</span>
+                                        <span class="price-number" style="font-size: 1.6rem;">Kombinasi</span>
+                                        <span class="price-unit">/ paket</span>
+                                    @else
+                                        <span class="price-currency">IDR</span>
+                                        <span class="price-number">{{ number_format($ticket->price, 0, ',', '.') }}</span>
+                                        <span class="price-unit">/ orang</span>
+                                    @endif
                                 </div>
                             </div>
 
@@ -257,9 +239,9 @@
                         </div>
 
                         <div>
-                            <a href="{{ route('tickets.show', $ticket->id) }}" class="btn {{ $index === 1 ? 'btn-primary' : 'btn-secondary' }} btn-block">
+                            <a href="{{ route('tickets.show', $ticket->id) }}" class="btn {{ $ticket->isFamily() || $index === 1 ? 'btn-primary' : 'btn-secondary' }} btn-block">
                                 Pesan Tiket Ini
-                            </a>
+                            </a>    
                         </div>
                     </div>
                 @empty
@@ -277,7 +259,7 @@
                     <div class="section-eyebrow">PROGRAM KHUSUS INSTITUSI PENDIDIKAN</div>
                     <h2 class="section-title">Paket Kunjungan Rombongan Sekolah</h2>
                 </div>
-                <a href="{{ route('school.index') }}" class="btn btn-secondary btn-sm">Katalog Rombongan &rarr;</a>
+                <a href="{{ route('school.index') }}" class="btn btn-secondary btn-sm">Katalog Rombongan </a>
             </div>
 
             <!-- Alur 4 Tahap Pengajuan Sekolah (Wix Minimal Steps) -->
@@ -407,7 +389,7 @@
                     Dapatkan kemudahan proses pemesanan tiket wisata mandiri atau ajukan jadwal kunjungan rombongan sekolah Anda hari ini dengan verifikasi instan.
                 </p>
                 <div class="cta-buttons">
-                    <a href="#tickets" class="btn btn-primary btn-lg">Pesan Tiket Wisata &rarr;</a>
+                    <a href="#tickets" class="btn btn-primary btn-lg">Pesan Tiket Wisata </a>
                     <a href="{{ route('school.index') }}" class="btn btn-secondary btn-lg">Katalog Paket Sekolah</a>
                 </div>
             </div>
@@ -467,36 +449,21 @@
         </div>
     </footer>
 
-    <!-- Video Controller Script -->
     <script>
-        function toggleHeroVideo() {
-            const video = document.getElementById('heroVideo');
-            const icon = document.getElementById('videoStatusIcon');
-            const text = document.getElementById('videoStatusText');
-
-            if (!video) return;
-
-            if (video.paused) {
-                video.play();
-                icon.textContent = '⏸';
-                text.textContent = 'Jeda Video Background';
-            } else {
-                video.pause();
-                icon.textContent = '▶';
-                text.textContent = 'Putar Video Background';
-            }
-        }
-
-        // Fallback jika video gagal load di browser tertentu
-        const heroVideo = document.getElementById('heroVideo');
-        if (heroVideo) {
-            heroVideo.addEventListener('error', function() {
-                heroVideo.style.display = 'none';
-                const fallbackImg = document.getElementById('heroFallbackImg');
-                if (fallbackImg) fallbackImg.style.display = 'block';
+        const landingNavToggle = document.getElementById('landingNavToggle');
+        const landingNavLinks = document.getElementById('landingNavLinks');
+        if (landingNavToggle && landingNavLinks) {
+            landingNavToggle.addEventListener('click', function() {
+                landingNavToggle.classList.toggle('open');
+                landingNavLinks.classList.toggle('active');
+            });
+            landingNavLinks.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    landingNavToggle.classList.remove('open');
+                    landingNavLinks.classList.remove('active');
+                });
             });
         }
     </script>
-
 </body>
 </html>

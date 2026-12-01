@@ -11,6 +11,7 @@ class PackageCrudController extends Controller
     public function index()
     {
         $packages = Package::latest()->get();
+
         return view('admin.packages.index', compact('packages'));
     }
 
@@ -39,6 +40,7 @@ class PackageCrudController extends Controller
     public function edit($id)
     {
         $package = Package::findOrFail($id);
+
         return view('admin.packages.edit', compact('package'));
     }
 

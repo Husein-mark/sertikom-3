@@ -4,15 +4,16 @@
 @section('page-title', 'Manajemen Transaksi Pesanan')
 
 @section('content')
-<div class="page-header">
+<div class="dash-page-container">
+<div class="page-header" style="margin-bottom: 1.75rem;">
     <div>
-        <h1 class="page-title">Seluruh Transaksi & Pesanan</h1>
+        <h1 class="page-title">Seluruh Transaksi &amp; Pesanan</h1>
         <p class="page-subtitle">Monitoring status transaksi tiket umum dan paket sekolah melalui Midtrans.</p>
     </div>
 </div>
 
 <!-- Filter Bar -->
-<form action="{{ route('admin.orders.index') }}" method="GET" class="filter-bar">
+<form action="{{ route('admin.orders.index') }}" method="GET" class="filter-bar" style="background: #0d0e13; border: 1px solid #1c1e28; border-radius: 8px; padding: 1rem 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; align-items: center;">
     <input type="text" name="search" class="form-control" placeholder="Cari No. Order / Nama / Email / Sekolah..." value="{{ request('search') }}" style="max-width: 280px;" />
     
     <select name="status" class="form-control" style="max-width: 180px;">
@@ -36,7 +37,7 @@
     @endif
 </form>
 
-<div class="table-wrapper">
+<div class="table-wrapper" style="border: 1px solid #1c1e28; border-radius: 8px; overflow: hidden;">
     <table class="data-table">
         <thead>
             <tr>
@@ -70,7 +71,10 @@
                     </td>
                     <td>
                         @if($o->isGeneral())
-                            {{ $o->ticket->name ?? 'Tiket Masuk' }}
+                            <div style="font-weight: 600;">{{ $o->ticket->name ?? 'Tiket Masuk' }}</div>
+                            @if($o->isFamily())
+                                <div style="font-size: 0.72rem; color: #a5b4fc;">{{ $o->getFamilyBreakdown() }}</div>
+                            @endif
                         @else
                             <strong>{{ $o->school_name }}</strong><br />
                             <span style="font-size: 0.75rem; color: var(--admin-sub);">{{ $o->package->name ?? 'Paket Sekolah' }}</span>
@@ -97,11 +101,24 @@
                         @endif
                     </td>
                     <td>
-                        @if($o->isSchool() && $o->status === 'pending_approval')
-                            <a href="{{ route('admin.school.show', $o->id) }}" class="btn btn-primary btn-sm">Tinjau</a>
-                        @else
-                            <a href="{{ route('admin.orders.show', $o->id) }}" class="btn btn-secondary btn-sm">Detail</a>
-                        @endif
+                        <div style="display: inline-flex; gap: 0.4rem; align-items: center; white-space: nowrap;">
+                            @if($o->isSchool() && $o->status === 'pending_approval')
+                                <a href="{{ route('admin.school.show', $o->id) }}" class="btn btn-primary btn-sm">Tinjau</a>
+                            @else
+                                <a href="{{ route('admin.orders.show', $o->id) }}" class="btn btn-secondary btn-sm">Detail</a>
+                            @endif
+
+                            <!-- Tombol Hapus -->
+                            <button type="button"
+                                class="btn btn-danger btn-sm"
+                                onclick="confirmDelete('delete-order-{{ $o->id }}', '{{ addslashes($o->order_number) }}')">
+                                Hapus
+                            </button>
+                            <form id="delete-order-{{ $o->id }}" action="{{ route('admin.orders.destroy', $o->id) }}" method="POST" style="display:none;">
+                                @csrf
+                                @method('DELETE')
+                            </form>
+                        </div>
                     </td>
                 </tr>
             @empty
@@ -115,5 +132,6 @@
 
 <div style="margin-top: 1.5rem;">
     {{ $orders->links() }}
+</div>
 </div>
 @endsection

@@ -20,7 +20,14 @@ class Order extends Model
         'package_id',
         'visit_date',
         'quantity',
+        'adult_qty',
+        'child_qty',
+        'elderly_qty',
         'unit_price',
+        'subtotal',
+        'discount_amount',
+        'voucher_code',
+        'discount_id',
         'total_price',
         'status',
         'customer_name',
@@ -40,6 +47,8 @@ class Order extends Model
         'visit_date' => 'date',
         'quantity' => 'integer',
         'unit_price' => 'integer',
+        'subtotal' => 'integer',
+        'discount_amount' => 'integer',
         'total_price' => 'integer',
     ];
 
@@ -56,6 +65,16 @@ class Order extends Model
     public function package(): BelongsTo
     {
         return $this->belongsTo(Package::class);
+    }
+
+    public function discount(): BelongsTo
+    {
+        return $this->belongsTo(Discount::class);
+    }
+
+    public function revenue(): HasOne
+    {
+        return $this->hasOne(Revenue::class);
     }
 
     public function payments(): HasMany
@@ -86,5 +105,40 @@ class Order extends Model
     public function isPaid(): bool
     {
         return $this->status === 'paid';
+    }
+
+    public function hasDiscount(): bool
+    {
+        return ($this->discount_amount ?? 0) > 0;
+    }
+
+    public function getSubtotal(): int
+    {
+        if ($this->subtotal !== null && $this->subtotal > 0) {
+            return $this->subtotal;
+        }
+
+        return $this->total_price + ($this->discount_amount ?? 0);
+    }
+
+    public function isFamily(): bool
+    {
+        return ($this->ticket && $this->ticket->isFamily()) || ($this->adult_qty > 0 || $this->child_qty > 0 || $this->elderly_qty > 0);
+    }
+
+    public function getFamilyBreakdown(): string
+    {
+        $parts = [];
+        if ($this->adult_qty > 0) {
+            $parts[] = $this->adult_qty.' Dewasa';
+        }
+        if ($this->child_qty > 0) {
+            $parts[] = $this->child_qty.' Anak';
+        }
+        if ($this->elderly_qty > 0) {
+            $parts[] = $this->elderly_qty.' Lansia';
+        }
+
+        return ! empty($parts) ? implode(', ', $parts) : ($this->notes ?: ($this->quantity.' Orang'));
     }
 }

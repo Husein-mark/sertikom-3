@@ -13,6 +13,7 @@ class SchoolPackageController extends Controller
     public function index()
     {
         $packages = Package::where('is_active', true)->get();
+
         return view('school.index', compact('packages'));
     }
 
@@ -55,7 +56,7 @@ class SchoolPackageController extends Controller
 
         if ($validated['student_count'] < $package->min_students) {
             return back()->withErrors([
-                'student_count' => "Minimal peserta untuk {$package->name} adalah {$package->min_students} siswa."
+                'student_count' => "Minimal peserta untuk {$package->name} adalah {$package->min_students} siswa.",
             ])->withInput();
         }
 
@@ -64,7 +65,7 @@ class SchoolPackageController extends Controller
         $unitPrice = (int) $package->price_per_student;
         $totalPrice = $quantity * $unitPrice;
 
-        $orderNumber = 'SCH-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+        $orderNumber = 'SCH-'.date('Ymd').'-'.strtoupper(Str::random(5));
 
         $order = Order::create([
             'order_number' => $orderNumber,
@@ -74,6 +75,8 @@ class SchoolPackageController extends Controller
             'visit_date' => $validated['visit_date'],
             'quantity' => $quantity,
             'unit_price' => $unitPrice,
+            'subtotal' => $totalPrice,
+            'discount_amount' => 0,
             'total_price' => $totalPrice,
             'status' => 'pending_approval', // Khusus paket sekolah: Menunggu persetujuan admin terlebih dahulu
             'customer_name' => $validated['pic_name'],

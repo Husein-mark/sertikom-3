@@ -1,9 +1,10 @@
 @extends('layouts.admin')
 
 @section('title', 'Detail Pesanan ' . $order->order_number)
-@section('page-title', 'Rincian Transaksi #' . $order->order_number)
+@section('page-title', 'Rincian Transaksi')
 
 @section('content')
+<div class="dash-page-container">
 <div class="page-header">
     <div>
         <h1 class="page-title">Transaksi {{ $order->order_number }}</h1>
@@ -80,14 +81,38 @@
                         {{ $order->quantity }} {{ $order->isGeneral() ? 'Orang' : 'Siswa' }}
                     </td>
                 </tr>
+                @if($order->isFamily())
+                    <tr style="border-bottom: 1px solid var(--admin-border); background: rgba(255, 59, 32, 0.05);">
+                        <td style="padding: 0.6rem 0.5rem; color: var(--admin-primary); font-weight: 700;">Rincian Komposisi</td>
+                        <td style="padding: 0.6rem 0.5rem; text-align: right; color: #ffffff; font-weight: 700;">
+                            {{ $order->getFamilyBreakdown() }}
+                        </td>
+                    </tr>
+                @endif
                 <tr style="border-bottom: 1px solid var(--admin-border);">
                     <td style="padding: 0.6rem 0; color: var(--admin-muted);">Tarif Satuan</td>
                     <td style="padding: 0.6rem 0; text-align: right; color: #ffffff;">
                         IDR {{ number_format($order->unit_price, 0, ',', '.') }}
                     </td>
                 </tr>
+                <tr style="border-bottom: 1px solid var(--admin-border);">
+                    <td style="padding: 0.6rem 0; color: var(--admin-muted);">Subtotal Harga</td>
+                    <td style="padding: 0.6rem 0; text-align: right; color: #ffffff;">
+                        IDR {{ number_format($order->getSubtotal(), 0, ',', '.') }}
+                    </td>
+                </tr>
+                @if($order->hasDiscount())
+                    <tr style="border-bottom: 1px solid var(--admin-border);">
+                        <td style="padding: 0.6rem 0; color: #34d399; font-weight: 600;">
+                            Diskon {{ $order->voucher_code ? "({$order->voucher_code})" : 'Promo Spesial' }}
+                        </td>
+                        <td style="padding: 0.6rem 0; text-align: right; color: #34d399; font-weight: 700;">
+                            - IDR {{ number_format($order->discount_amount, 0, ',', '.') }}
+                        </td>
+                    </tr>
+                @endif
                 <tr>
-                    <td style="padding: 0.8rem 0; font-weight: 700; color: #ffffff;">Total Biaya (Server)</td>
+                    <td style="padding: 0.8rem 0; font-weight: 700; color: #ffffff;">Total Tagihan Akhir</td>
                     <td style="padding: 0.8rem 0; text-align: right; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.25rem; font-weight: 800; color: var(--admin-primary);">
                         IDR {{ number_format($order->total_price, 0, ',', '.') }}
                     </td>
@@ -143,10 +168,11 @@
                 @if($order->isPaid())
                     <a href="{{ route('orders.eticket', $order->id) }}" target="_blank" class="btn btn-secondary btn-block">Pratinjau E-Ticket Pengunjung</a>
                 @elseif(in_array($order->status, ['unpaid', 'approved']))
-                    <form action="{{ route('admin.orders.verify', $order->id) }}" method="POST" onsubmit="return confirm('Konfirmasi verifikasi manual pembayaran ini?')">
+                    <form id="verify-form-{{ $order->id }}" action="{{ route('admin.orders.verify', $order->id) }}" method="POST">
                         @csrf
-                        <button type="submit" class="btn btn-success btn-block">
-                            Verifikasi Pembayaran Manual & Terbitkan E-Ticket
+                        <button type="button" class="btn btn-success btn-block"
+                            onclick="confirmAction('verify-form-{{ $order->id }}', 'Verifikasi Pembayaran Manual?', 'E-ticket akan langsung diterbitkan setelah verifikasi.', 'Ya, Verifikasi!', '#16a34a')">
+                            Verifikasi Pembayaran Manual &amp; Terbitkan E-Ticket
                         </button>
                     </form>
                 @endif
@@ -157,5 +183,6 @@
             </div>
         </div>
     </div>
+</div>
 </div>
 @endsection

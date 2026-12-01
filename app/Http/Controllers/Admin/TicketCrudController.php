@@ -11,6 +11,7 @@ class TicketCrudController extends Controller
     public function index()
     {
         $tickets = Ticket::latest()->get();
+
         return view('admin.tickets.index', compact('tickets'));
     }
 
@@ -39,6 +40,7 @@ class TicketCrudController extends Controller
     public function edit($id)
     {
         $ticket = Ticket::findOrFail($id);
+
         return view('admin.tickets.edit', compact('ticket'));
     }
 

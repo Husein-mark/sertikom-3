@@ -1,0 +1,25 @@
+/* THE NICE PARK - OFFICIAL TYPOGRAPHY */
+
+/* Teks utama */
+body,
+.page-header,
+.page-subtitle,
+.grid-2,
+.grid-2 *,
+.btn {
+    font-family: 'Wix Madefor Text', sans-serif !important;
+}
+
+/* Judul dan heading */
+h1, h2, h3, h4, h5,
+.page-title,
+.grid-2 .card h3 {
+    font-family: 'Wix Madefor Display', sans-serif !important;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+/* Harga tiket */
+.grid-2 .card span {
+    font-family: 'Wix Madefor Display', sans-serif !important;
+}

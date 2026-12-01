@@ -439,6 +439,15 @@
                     </div>
                 </div>
 
+                @if($order->isFamily())
+                    <div class="checkout-info-row" style="background: rgba(255, 59, 32, 0.05); padding: 0.6rem 0.75rem; border-radius: 6px; border: 1px dashed rgba(255, 59, 32, 0.2);">
+                        <div class="checkout-label" style="color: var(--color-primary); font-weight: 700;">Rincian Komposisi</div>
+                        <div class="checkout-value" style="color: #ffffff; font-weight: 700;">
+                            {{ $order->getFamilyBreakdown() }}
+                        </div>
+                    </div>
+                @endif
+
                 <div class="checkout-info-row">
                     <div class="checkout-label">Tarif Satuan</div>
                     <div class="checkout-value">
@@ -537,9 +546,20 @@
                 <div class="checkout-info-row">
                     <div class="checkout-label">Subtotal</div>
                     <div class="checkout-value">
-                        IDR {{ number_format($order->total_price, 0, ',', '.') }}
+                        IDR {{ number_format($order->getSubtotal(), 0, ',', '.') }}
                     </div>
                 </div>
+
+                @if($order->hasDiscount())
+                    <div class="checkout-info-row" style="color: #34d399;">
+                        <div class="checkout-label" style="color: #34d399;">
+                            Diskon {{ $order->voucher_code ? "({$order->voucher_code})" : 'Promo Spesial' }}
+                        </div>
+                        <div class="checkout-value" style="color: #34d399; font-weight: 700;">
+                            - IDR {{ number_format($order->discount_amount, 0, ',', '.') }}
+                        </div>
+                    </div>
+                @endif
 
                 <div class="checkout-info-row">
                     <div class="checkout-label">Biaya Admin</div>

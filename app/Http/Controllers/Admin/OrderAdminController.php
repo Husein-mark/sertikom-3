@@ -25,9 +25,9 @@ class OrderAdminController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('order_number', 'like', "%{$search}%")
-                  ->orWhere('customer_name', 'like', "%{$search}%")
-                  ->orWhere('customer_email', 'like', "%{$search}%")
-                  ->orWhere('school_name', 'like', "%{$search}%");
+                    ->orWhere('customer_name', 'like', "%{$search}%")
+                    ->orWhere('customer_email', 'like', "%{$search}%")
+                    ->orWhere('school_name', 'like', "%{$search}%");
             });
         }
 
@@ -48,6 +48,7 @@ class OrderAdminController extends Controller
     {
         // Eager load seluruh relasi
         $order = Order::with(['ticket', 'package', 'payments', 'latestPayment', 'eTicket', 'user'])->findOrFail($id);
+
         return view('admin.orders.show', compact('order'));
     }
 
@@ -60,5 +61,16 @@ class OrderAdminController extends Controller
         $this->midtransService->handlePaymentSuccess($order, 'manual_admin_verification');
 
         return redirect()->route('admin.orders.show', $order->id)->with('success', 'Pembayaran berhasil diverifikasi secara manual oleh admin. E-ticket telah aktif.');
+    }
+
+    /**
+     * Hapus pesanan oleh admin
+     */
+    public function destroy($id)
+    {
+        $order = Order::findOrFail($id);
+        $order->delete();
+
+        return redirect()->route('admin.orders.index')->with('success', 'Pesanan #'.$order->order_number.' berhasil dihapus.');
     }
 }
