@@ -26,16 +26,12 @@ class MidtransService
     }
 
     /**
-     * Generate Midtrans Snap Token for an order
+     * Build payload parameter Midtrans Snap termasuk callbacks.finish.
+     *
+     * @return array<string, mixed>
      */
-    public function getSnapToken(Order $order): string
+    public function buildSnapParams(Order $order): array
     {
-        // Cek jika payment sudah ada snap_token yang valid (bukan DEMO-SNAP dummy)
-        $existingPayment = $order->latestPayment;
-        if ($existingPayment && $existingPayment->snap_token && $existingPayment->transaction_status === 'pending' && ! Str::startsWith($existingPayment->snap_token, 'DEMO-SNAP')) {
-            return $existingPayment->snap_token;
-        }
-
         $itemDetails = [];
         if ($order->isFamily() && ($order->adult_qty > 0 || $order->child_qty > 0 || $order->elderly_qty > 0)) {
             $adultPrice = (int) (Ticket::where('name', 'like', '%dewasa%')->value('price') ?: 55000);
@@ -86,7 +82,7 @@ class MidtransService
             ];
         }
 
-        $params = [
+        return [
             'transaction_details' => [
                 'order_id' => $order->order_number,
                 'gross_amount' => (int) $order->total_price,
@@ -97,10 +93,43 @@ class MidtransService
                 'phone' => $order->customer_phone ?: ($order->user->phone ?? '081234567890'),
             ],
             'item_details' => $itemDetails,
+            'callbacks' => [
+                'finish' => route('midtrans.finish', ['orderNumber' => $order->order_number]),
+            ],
         ];
+    }
+
+    /**
+     * Generate Midtrans Snap Token for an order
+     */
+    public function getSnapToken(Order $order): string
+    {
+        $params = $this->buildSnapParams($order);
+        $finishUrl = $params['callbacks']['finish'];
+
+        // Cek jika payment sudah ada snap_token yang valid dan sudah menyertakan finish_url terbaru
+        $existingPayment = $order->latestPayment;
+        $existingPayload = $existingPayment && $existingPayment->payload
+            ? json_decode($existingPayment->payload, true)
+            : null;
+        $hasMatchingFinishUrl = is_array($existingPayload) && ($existingPayload['finish_url'] ?? null) === $finishUrl;
+
+        if (
+            $existingPayment
+            && $existingPayment->snap_token
+            && $existingPayment->transaction_status === 'pending'
+            && ! Str::startsWith($existingPayment->snap_token, 'DEMO-SNAP')
+            && $hasMatchingFinishUrl
+        ) {
+            return $existingPayment->snap_token;
+        }
 
         try {
-            $snapToken = Snap::getSnapToken($params);
+            if (app()->environment('testing')) {
+                $snapToken = 'DEMO-SNAP-'.Str::random(24);
+            } else {
+                $snapToken = Snap::getSnapToken($params);
+            }
         } catch (\Exception $e) {
             Log::error(
                 'Midtrans Snap Error: '.$e->getMessage(),
@@ -108,6 +137,11 @@ class MidtransService
                     'order_id' => $order->order_number,
                 ]
             );
+
+            // Jika order_id sudah pernah terpakai di Midtrans, pakai snap_token yang tersimpan agar tetap bisa lanjut bayar
+            if ($existingPayment && $existingPayment->snap_token && ! Str::startsWith($existingPayment->snap_token, 'DEMO-SNAP')) {
+                return $existingPayment->snap_token;
+            }
 
             // Fallback token untuk environment testing atau ketika jaringan sandbox offline
             if (app()->environment('testing') || str_contains($e->getMessage(), 'Could not resolve host')) {
@@ -124,6 +158,7 @@ class MidtransService
                 'gross_amount' => $order->total_price,
                 'snap_token' => $snapToken,
                 'transaction_status' => 'pending',
+                'payload' => json_encode(['finish_url' => $finishUrl]),
             ]
         );
 
@@ -135,6 +170,10 @@ class MidtransService
      */
     public function checkTransactionStatus(Order $order): ?object
     {
+        if (app()->environment('testing')) {
+            return null;
+        }
+
         try {
             $status = Transaction::status($order->order_number);
             if (is_array($status)) {
@@ -146,7 +185,7 @@ class MidtransService
             $transactionId = $status->transaction_id ?? null;
 
             if ($transactionStatus === 'capture') {
-                if ($fraudStatus === 'accept') {
+                if ($fraudStatus === 'accept' || $fraudStatus === null) {
                     $this->handlePaymentSuccess($order, $paymentType, $transactionId);
                 }
             } elseif ($transactionStatus === 'settlement') {

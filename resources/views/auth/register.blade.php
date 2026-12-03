@@ -9,13 +9,7 @@
 </div>
 
 @if($errors->any())
-    <div style="background-color: #450a0a; border: 1px solid #dc2626; color: #fca5a5; padding: 0.65rem 1rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.8rem;">
-        <ul style="padding-left: 1.25rem;">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
+    <div id="flash-errors" data-messages="{{ json_encode($errors->all()) }}" style="display:none;"></div>
 @endif
 
 <form action="{{ route('register') }}" method="POST">

@@ -4,6 +4,7 @@ use App\Models\Order;
 use App\Models\Package;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Services\MidtransService;
 
 test('halaman utama dan katalog dapat diakses', function () {
     Ticket::create([
@@ -405,4 +406,71 @@ test('pencarian dan filter riwayat pemesanan pelanggan serta admin berfungsi', f
         ->get(route('admin.orders.index', ['search' => 'UnikSearchName']))
         ->assertStatus(200)
         ->assertSee('TRX-SEARCH-999');
+});
+
+test('halaman e-ticket menampilkan gambar qr code png asli', function () {
+    $ticket = Ticket::create([
+        'name' => 'Tiket Dewasa',
+        'price' => 55000,
+        'description' => 'Akses seluruh area',
+        'is_active' => true,
+    ]);
+
+    $order = Order::create([
+        'order_number' => 'TRX-ETK-QR-001',
+        'type' => 'general',
+        'ticket_id' => $ticket->id,
+        'visit_date' => date('Y-m-d', strtotime('+2 days')),
+        'quantity' => 1,
+        'unit_price' => 55000,
+        'total_price' => 55000,
+        'status' => 'unpaid',
+        'customer_name' => 'Ahmad Alwi',
+        'customer_email' => 'alwi@example.com',
+        'customer_phone' => '081234567890',
+    ]);
+
+    $this->get(route('orders.simulateSuccess', $order->id))
+        ->assertRedirect(route('orders.eticket', $order->id));
+
+    $this->get(route('orders.eticket', $order->id))
+        ->assertStatus(200)
+        ->assertSee('data:image/png;base64,')
+        ->assertSee('Midtrans Gateway (QRIS/VA)');
+});
+
+test('midtrans snap menyertakan callbacks finish dan finish url mengarahkan ke e-ticket setelah lunas', function () {
+    $ticket = Ticket::create([
+        'name' => 'Tiket Dewasa',
+        'price' => 55000,
+        'description' => 'Akses seluruh area',
+        'is_active' => true,
+    ]);
+
+    $order = Order::create([
+        'order_number' => 'TRX-AKULAKU-001',
+        'type' => 'general',
+        'ticket_id' => $ticket->id,
+        'visit_date' => date('Y-m-d', strtotime('+2 days')),
+        'quantity' => 1,
+        'unit_price' => 55000,
+        'total_price' => 55000,
+        'status' => 'unpaid',
+        'customer_name' => 'Alwi',
+        'customer_email' => 'alwi@example.com',
+        'customer_phone' => '081234567890',
+    ]);
+
+    $params = app(MidtransService::class)->buildSnapParams($order);
+    expect($params['callbacks']['finish'] ?? null)->toBe(route('midtrans.finish', ['orderNumber' => $order->order_number]));
+
+    $this->get(route('midtrans.finish', [
+        'orderNumber' => $order->order_number,
+        'status_code' => '200',
+        'transaction_status' => 'settlement',
+    ]))->assertRedirect(route('orders.eticket', $order->id));
+
+    $order->refresh();
+    expect($order->status)->toBe('paid');
+    expect($order->eTicket)->not->toBeNull();
 });

@@ -62,7 +62,7 @@ Route::match(['get', 'post'], '/midtrans/notification', [OrderController::class,
 Route::match(['get', 'post'], '/api/midtrans/webhook', [OrderController::class, 'handleMidtransNotification']);
 Route::match(['get', 'post'], '/api/midtrans/callback', [OrderController::class, 'handleMidtransNotification']);
 Route::match(['get', 'post'], '/api/midtrans/notification', [OrderController::class, 'handleMidtransNotification']);
-Route::match(['get', 'post'], '/midtrans/finish', [OrderController::class, 'handleMidtransFinish'])->name('midtrans.finish');
+Route::match(['get', 'post'], '/midtrans/finish/{orderNumber?}', [OrderController::class, 'handleMidtransFinish'])->name('midtrans.finish');
 Route::match(['get', 'post'], '/orders/finish', [OrderController::class, 'handleMidtransFinish']);
 Route::match(['get', 'post'], '/payment/finish', [OrderController::class, 'handleMidtransFinish']);
 

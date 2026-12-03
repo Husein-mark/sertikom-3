@@ -46,10 +46,11 @@
                     <td>
                         <div style="display: flex; gap: 0.5rem;">
                             <a href="{{ route('admin.packages.edit', $p->id) }}" class="btn btn-secondary btn-sm">Edit</a>
-                            <form action="{{ route('admin.packages.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Hapus paket sekolah ini?')">
+                            <form id="delete-package-{{ $p->id }}" action="{{ route('admin.packages.destroy', $p->id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                <button type="button" class="btn btn-danger btn-sm"
+                                    onclick="confirmDelete('delete-package-{{ $p->id }}', '{{ addslashes($p->name) }}')">Hapus</button>
                             </form>
                         </div>
                     </td>

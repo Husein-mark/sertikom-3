@@ -60,7 +60,7 @@
 
         <!-- Sidebar Bottom (Logout) -->
         <div class="dash-sidebar-bottom">
-            <form action="{{ route('logout') }}" method="POST">
+            <form action="{{ route('logout') }}" method="POST" class="js-logout-form">
                 @csrf
                 <button type="submit" class="dash-nav-item" style="background: none; border: none; cursor: pointer;" title="Keluar Sesi">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -399,31 +399,8 @@
 
 </div>
 
-<!-- SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+@include('partials.sweetalert')
 <script>
-    // Toast config
-    const Toast = Swal.mixin({
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3500,
-        timerProgressBar: true,
-        background: '#1a1f2e',
-        color: '#ffffff',
-        iconColor: '#34d399',
-    });
-
-    // Flash messages
-    const successEl = document.getElementById('flash-success');
-    if (successEl) {
-        Toast.fire({ icon: 'success', title: successEl.dataset.message });
-    }
-    const errorEl = document.getElementById('flash-error');
-    if (errorEl) {
-        Toast.fire({ icon: 'error', title: errorEl.dataset.message, iconColor: '#f87171' });
-    }
-
     // Confirm delete order (pelanggan)
     function confirmDeleteOrder(formId, orderNumber) {
         Swal.fire({

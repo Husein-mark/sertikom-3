@@ -52,10 +52,11 @@
                     <td>
                         <div style="display: flex; gap: 0.5rem;">
                             <a href="{{ route('admin.tickets.edit', $t->id) }}" class="btn btn-secondary btn-sm">Edit</a>
-                            <form action="{{ route('admin.tickets.destroy', $t->id) }}" method="POST" onsubmit="return confirm('Hapus kategori tiket ini?')">
+                            <form id="delete-ticket-{{ $t->id }}" action="{{ route('admin.tickets.destroy', $t->id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                <button type="button" class="btn btn-danger btn-sm"
+                                    onclick="confirmDelete('delete-ticket-{{ $t->id }}', '{{ addslashes($t->name) }}')">Hapus</button>
                             </form>
                         </div>
                     </td>

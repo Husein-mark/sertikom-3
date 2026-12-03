@@ -6,6 +6,7 @@
     <title>@yield('title', 'The Nice Park Rumpin')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}"/>
     <link rel="stylesheet" href="{{ asset('css/navbar.css') }}"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
     @stack('styles')
 </head>
 <body>
@@ -15,28 +16,17 @@
     <!-- CONTENT -->
     <main class="page-wrapper">
         <div class="container">
-            <!-- FLASH MESSAGES -->
+            <!-- FLASH MESSAGES handled via SweetAlert2 -->
             @if(session('success'))
-                <div style="background-color: #064e3b; border: 1px solid #059669; color: #a7f3d0; padding: 0.85rem 1.25rem; border-radius: 4px; margin-bottom: 1.5rem; font-size: 0.9rem;">
-                    {{ session('success') }}
-                </div>
+                <div id="flash-success" data-message="{{ session('success') }}" style="display:none;"></div>
             @endif
 
             @if(session('error'))
-                <div style="background-color: #450a0a; border: 1px solid #dc2626; color: #fca5a5; padding: 0.85rem 1.25rem; border-radius: 4px; margin-bottom: 1.5rem; font-size: 0.9rem;">
-                    {{ session('error') }}
-                </div>
+                <div id="flash-error" data-message="{{ session('error') }}" style="display:none;"></div>
             @endif
 
             @if($errors->any())
-                <div style="background-color: #450a0a; border: 1px solid #dc2626; color: #fca5a5; padding: 0.85rem 1.25rem; border-radius: 4px; margin-bottom: 1.5rem; font-size: 0.85rem;">
-                    <strong style="display: block; margin-bottom: 0.35rem;">Terjadi kesalahan pada data yang diisi:</strong>
-                    <ul style="padding-left: 1.25rem;">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+                <div id="flash-errors" data-messages="{{ json_encode($errors->all()) }}" style="display:none;"></div>
             @endif
 
             @yield('content')
@@ -96,6 +86,7 @@
             });
         }
     </script>
+    @include('partials.sweetalert')
     @stack('scripts')
 </body>
 </html>

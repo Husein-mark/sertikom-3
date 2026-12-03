@@ -617,6 +617,7 @@
 
                     <a
                         href="{{ route('orders.simulateSuccess', $order->id) }}"
+                        id="simulate-success-btn"
                         class="btn btn-outline btn-sm"
                         style="display:block; text-align:center; margin-top:10px;"
                     >
@@ -680,6 +681,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const snapToken = @json($snapToken);
 
     const payButton = document.getElementById('pay-button');
+    const simulateButton = document.getElementById('simulate-success-btn');
     const drawer = document.getElementById('midtrans-drawer');
     const overlay = document.getElementById('midtrans-overlay');
     const closeButton = document.getElementById('close-midtrans');
@@ -698,8 +700,50 @@ document.addEventListener('DOMContentLoaded', function () {
         document.body.style.overflow = '';
     }
 
-    closeButton.addEventListener('click', closeMidtrans);
-    overlay.addEventListener('click', closeMidtrans);
+    function confirmCloseMidtrans() {
+        Swal.fire({
+            title: 'Tutup Panel Pembayaran?',
+            text: 'Pembayaran Midtrans belum selesai. Anda dapat membukanya kembali dengan menekan Bayar Sekarang.',
+            icon: 'warning',
+            background: '#141c2e',
+            color: '#ffffff',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#374151',
+            confirmButtonText: 'Ya, Tutup',
+            cancelButtonText: 'Lanjutkan Bayar',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                closeMidtrans();
+            }
+        });
+    }
+
+    closeButton.addEventListener('click', confirmCloseMidtrans);
+    overlay.addEventListener('click', confirmCloseMidtrans);
+
+    if (simulateButton) {
+        simulateButton.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetUrl = simulateButton.getAttribute('href');
+            Swal.fire({
+                title: 'Simulasikan Pembayaran Berhasil?',
+                text: 'Pesanan akan langsung ditandai lunas dan E-Ticket resmi akan diterbitkan.',
+                icon: 'question',
+                background: '#141c2e',
+                color: '#ffffff',
+                showCancelButton: true,
+                confirmButtonColor: '#16a34a',
+                cancelButtonColor: '#374151',
+                confirmButtonText: 'Ya, Simulasikan Lunas',
+                cancelButtonText: 'Batal',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = targetUrl;
+                }
+            });
+        });
+    }
 
     payButton.addEventListener('click', function () {
 
@@ -710,10 +754,23 @@ document.addEventListener('DOMContentLoaded', function () {
             !snapToken ||
             snapToken.startsWith('DEMO-SNAP')
         ) {
-            if (confirm('Token Midtrans belum tersedia. Buka simulasi pembayaran untuk pesanan ini?')) {
-                window.location.href =
-                    @json(route('orders.simulateSuccess', $order->id));
-            }
+            Swal.fire({
+                title: 'Token Midtrans Belum Tersedia',
+                text: 'Buka simulasi pembayaran berhasil untuk pesanan ini?',
+                icon: 'info',
+                background: '#141c2e',
+                color: '#ffffff',
+                showCancelButton: true,
+                confirmButtonColor: '#ff3b20',
+                cancelButtonColor: '#374151',
+                confirmButtonText: 'Ya, Buka Simulasi',
+                cancelButtonText: 'Batal',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href =
+                        @json(route('orders.simulateSuccess', $order->id));
+                }
+            });
 
             return;
         }
@@ -744,16 +801,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 onPending: function(result) {
 
-                    alert('Pembayaran masih menunggu penyelesaian.');
-
-                    window.location.href =
-                        @json(route('orders.checkout', $order->id));
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Menunggu Pembayaran',
+                        text: 'Pembayaran masih menunggu penyelesaian.',
+                        background: '#141c2e',
+                        color: '#ffffff',
+                        confirmButtonColor: '#ff3b20',
+                        confirmButtonText: 'Mengerti',
+                    }).then(() => {
+                        window.location.href =
+                            @json(route('orders.checkout', $order->id));
+                    });
 
                 },
 
                 onError: function(result) {
 
-                    alert('Transaksi belum berhasil diproses oleh Midtrans. Silakan coba kembali.');
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Pembayaran Gagal',
+                        text: 'Transaksi belum berhasil diproses oleh Midtrans. Silakan coba kembali.',
+                        background: '#141c2e',
+                        color: '#ffffff',
+                        confirmButtonColor: '#ff3b20',
+                        confirmButtonText: 'Coba Lagi',
+                    });
 
                     snapEmbedded = false;
 
@@ -761,7 +834,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 onClose: function() {
 
-                    closeMidtrans();
+                    confirmCloseMidtrans();
 
                 }
 
@@ -771,7 +844,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
             console.error('Midtrans Embed Error:', error);
 
-            alert('Terjadi kesalahan saat membuka pembayaran Midtrans.');
+            Swal.fire({
+                icon: 'error',
+                title: 'Terjadi Kesalahan',
+                text: 'Terjadi kesalahan saat membuka pembayaran Midtrans.',
+                background: '#141c2e',
+                color: '#ffffff',
+                confirmButtonColor: '#ff3b20',
+                confirmButtonText: 'Tutup',
+            });
 
             snapEmbedded = false;
             closeMidtrans();

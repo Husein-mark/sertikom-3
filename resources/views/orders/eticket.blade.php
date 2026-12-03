@@ -122,19 +122,13 @@
                     QR CODE GERBANG TURNSTILE
                 </div>
                 
-                <!-- KOTAK QR FLAT MONOKROM MURNI -->
-                <div style="width: 170px; height: 170px; background-color: #ffffff; padding: 10px; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0.85rem;">
-                    <div style="display: flex; justify-content: space-between;">
-                        <div style="width: 38px; height: 38px; background-color: #000000; border: 4px solid #ffffff;"></div>
-                        <div style="width: 38px; height: 38px; background-color: #000000; border: 4px solid #ffffff;"></div>
-                    </div>
-                    <div style="text-align: center; font-family: monospace; font-size: 0.65rem; font-weight: 800; color: #000000; letter-spacing: 0.05em; padding: 4px 0;">
-                        [VALID ENTRY PASS]
-                    </div>
-                    <div style="display: flex; justify-content: space-between;">
-                        <div style="width: 38px; height: 38px; background-color: #000000; border: 4px solid #ffffff;"></div>
-                        <div style="width: 38px; height: 38px; background-color: #000000; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 0.6rem; font-weight: 700;">QR</div>
-                    </div>
+                <!-- FOTO / GAMBAR QR CODE ASLI -->
+                <div style="width: 170px; height: 170px; background-color: #ffffff; padding: 8px; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.85rem;">
+                    <img
+                        src="{{ $qrImageUri }}"
+                        alt="QR Code E-Ticket {{ $order->eTicket->ticket_code ?? $order->order_number }}"
+                        style="width: 100%; height: 100%; display: block; object-fit: contain;"
+                    />
                 </div>
 
                 <div style="font-family: monospace; font-size: 0.85rem; font-weight: 800; color: #ffffff; letter-spacing: 0.05em;">

@@ -22,15 +22,15 @@
             </li>
 
             <li>
-                <a href="{{ route('tickets.index') }}">Katalog Tiket</a>
-            </li>
-
-            <li>
-                <a href="{{ route('school.index') }}">Paket Sekolah</a>
-            </li>
-
-            <li>
                 <a href="{{ url('/#keunggulan') }}">Fasilitas</a>
+            </li>
+
+            <li>
+                <a href="{{ url('/#tickets') }}">Katalog Tiket</a>
+            </li>
+
+            <li>
+                <a href="{{ url('/#school') }}">Paket Sekolah</a>
             </li>
 
             <li>
@@ -49,7 +49,7 @@
                 @endif
 
                 <li>
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('logout') }}" method="POST" class="js-logout-form">
                         @csrf
                         <button type="submit" class="site-nav-logout">
                             Keluar

@@ -166,10 +166,11 @@
                             <a href="{{ route('admin.discounts.edit', $d->id) }}" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">
                                 Edit
                             </a>
-                            <form action="{{ route('admin.discounts.destroy', $d->id) }}" method="POST" onsubmit="return confirm('Hapus aturan diskon {{ $d->name }}?');">
+                            <form id="delete-discount-{{ $d->id }}" action="{{ route('admin.discounts.destroy', $d->id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; color: #f87171; border-color: rgba(239,68,68,0.3);">
+                                <button type="button" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; color: #f87171; border-color: rgba(239,68,68,0.3);"
+                                    onclick="confirmDelete('delete-discount-{{ $d->id }}', '{{ addslashes($d->name) }}')">
                                     Hapus
                                 </button>
                             </form>

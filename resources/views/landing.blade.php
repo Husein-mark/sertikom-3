@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}"/>
     <link rel="stylesheet" href="{{ asset('css/navbar.css') }}"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
 </head>
 <body>
 
@@ -465,5 +466,12 @@
             });
         }
     </script>
+    @if(session('success'))
+        <div id="flash-success" data-message="{{ session('success') }}" style="display:none;"></div>
+    @endif
+    @if(session('error'))
+        <div id="flash-error" data-message="{{ session('error') }}" style="display:none;"></div>
+    @endif
+    @include('partials.sweetalert')
 </body>
 </html>

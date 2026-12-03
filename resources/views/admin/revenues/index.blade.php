@@ -167,10 +167,11 @@
                                 <a href="{{ route('admin.revenues.edit', $rev->id) }}" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">
                                     Edit
                                 </a>
-                                <form action="{{ route('admin.revenues.destroy', $rev->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data pendapatan ini?');">
+                                <form id="delete-revenue-{{ $rev->id }}" action="{{ route('admin.revenues.destroy', $rev->id) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; color: #f87171; border-color: rgba(239,68,68,0.3);">
+                                    <button type="button" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; color: #f87171; border-color: rgba(239,68,68,0.3);"
+                                        onclick="confirmDelete('delete-revenue-{{ $rev->id }}', '{{ addslashes($rev->title) }}')">
                                         Hapus
                                     </button>
                                 </form>

@@ -97,7 +97,7 @@
 
         <!-- Sidebar Bottom (Logout) -->
         <div class="dash-sidebar-bottom">
-            <form action="{{ route('logout') }}" method="POST">
+            <form action="{{ route('logout') }}" method="POST" class="js-logout-form">
                 @csrf
                 <button type="submit" class="dash-nav-item" style="background: none; border: none; cursor: pointer;" title="Keluar Sesi">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -162,6 +162,9 @@
         @if(session('error'))
             <div id="flash-error" data-message="{{ session('error') }}" style="display:none;"></div>
         @endif
+        @if($errors->any())
+            <div id="flash-errors" data-messages="{{ json_encode($errors->all()) }}" style="display:none;"></div>
+        @endif
 
         <!-- PAGE CONTENT -->
         @yield('content')
@@ -169,79 +172,7 @@
 
 </div>
 
-<!-- SweetAlert2 JS -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
-<script>
-    // Global SweetAlert2 config (dark theme matching app)
-    const Toast = Swal.mixin({
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3500,
-        timerProgressBar: true,
-        background: '#141c2e',
-        color: '#ffffff',
-        iconColor: '#34d399',
-    });
-
-    // Show flash messages
-    const successEl = document.getElementById('flash-success');
-    if (successEl) {
-        Toast.fire({ icon: 'success', title: successEl.dataset.message });
-    }
-    const errorEl = document.getElementById('flash-error');
-    if (errorEl) {
-        Toast.fire({ icon: 'error', title: errorEl.dataset.message, iconColor: '#f87171' });
-    }
-
-    // Global confirm delete helper
-    window.confirmDelete = function(formId, itemName) {
-        Swal.fire({
-            title: 'Hapus Data?',
-            html: 'Data <strong>' + itemName + '</strong> akan dihapus permanen dan tidak dapat dikembalikan.',
-            icon: 'warning',
-            background: '#141c2e',
-            color: '#ffffff',
-            showCancelButton: true,
-            confirmButtonColor: '#dc2626',
-            cancelButtonColor: '#374151',
-            confirmButtonText: 'Ya, Hapus!',
-            cancelButtonText: 'Batal',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                document.getElementById(formId).submit();
-            }
-        });
-    };
-
-    // Global confirm action helper (approve/reject)
-    window.confirmAction = function(formId, title, text, confirmText, confirmColor, actionValue) {
-        Swal.fire({
-            title: title,
-            text: text,
-            icon: 'question',
-            background: '#141c2e',
-            color: '#ffffff',
-            showCancelButton: true,
-            confirmButtonColor: confirmColor || '#16a34a',
-            cancelButtonColor: '#374151',
-            confirmButtonText: confirmText || 'Ya, Lanjutkan',
-            cancelButtonText: 'Batal',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const form = document.getElementById(formId);
-                // Set action value if provided (for approve/reject forms)
-                if (actionValue) {
-                    const input = document.getElementById(formId.replace('form', '') + 'action-input') ||
-                                  form.querySelector('input[name="action"]') ||
-                                  document.getElementById('school-action-input');
-                    if (input) input.value = actionValue;
-                }
-                form.submit();
-            }
-        });
-    };
-</script>
+@include('partials.sweetalert')
 @stack('scripts')
 </body>
 </html>

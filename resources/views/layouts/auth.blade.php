@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@yield('title', 'Autentikasi') - The Nice Park Rumpin</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
     <style>
         .auth-container {
             min-height: 100vh;
@@ -77,5 +78,6 @@
             @yield('content')
         </div>
     </div>
+    @include('partials.sweetalert')
 </body>
 </html>

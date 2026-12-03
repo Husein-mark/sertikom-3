@@ -22,7 +22,7 @@
 <div class="grid-2">
     @forelse($tickets as $index => $ticket)
         <div class="card {{ $ticket->isFamily() || $index === 1 ? 'highlight' : '' }}" style="display: flex; flex-direction: column; @if($ticket->isFamily()) border-color: #4f46e5; background-color: #0d1224; @elseif($index === 1) border-color: var(--color-primary); background-color: #111724; @endif">
-            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--color-primary); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem;">
+            <div style="font-family: 'Wix Madefor Display', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 0.72rem; color: var(--color-primary); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem;">
                 @if($ticket->isFamily())
                     [ ROMBONGAN KELUARGA ]
                 @elseif($ticket->min_age && $ticket->max_age)

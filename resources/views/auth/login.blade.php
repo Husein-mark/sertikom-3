@@ -9,15 +9,11 @@
 </div>
 
 @if(session('success'))
-    <div style="background-color: #064e3b; border: 1px solid #059669; color: #a7f3d0; padding: 0.65rem 1rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.85rem;">
-        {{ session('success') }}
-    </div>
+    <div id="flash-success" data-message="{{ session('success') }}" style="display:none;"></div>
 @endif
 
 @if(session('error'))
-    <div style="background-color: #450a0a; border: 1px solid #dc2626; color: #fca5a5; padding: 0.65rem 1rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.85rem;">
-        {{ session('error') }}
-    </div>
+    <div id="flash-error" data-message="{{ session('error') }}" style="display:none;"></div>
 @endif
 
 <form action="{{ route('login') }}" method="POST">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Services\MidtransService;
+use App\Services\QrCodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -103,7 +104,10 @@ class OrderController extends Controller
             $order = $this->midtransService->handlePaymentSuccess($order, 'midtrans');
         }
 
-        return view('orders.eticket', compact('order'));
+        $qrData = $order->eTicket->qr_data ?? ('NP-'.$order->order_number);
+        $qrImageUri = app(QrCodeService::class)->toPngDataUri($qrData, 8, 3);
+
+        return view('orders.eticket', compact('order', 'qrImageUri'));
     }
 
     /**
@@ -164,12 +168,16 @@ class OrderController extends Controller
     /**
      * Finish Redirect Handler dari Midtrans Snap (Jika Midtrans mengarahkan browser pelanggan ke Finish URL)
      */
-    public function handleMidtransFinish(Request $request)
+    public function handleMidtransFinish(Request $request, ?string $orderNumber = null)
     {
-        $orderNumber = $request->query('order_id') ?? $request->input('order_id');
+        $orderNumber = $orderNumber ?: ($request->query('order_id') ?? $request->input('order_id'));
         if ($orderNumber) {
             $order = Order::where('order_number', $orderNumber)->first();
             if ($order) {
+                if ($order->isPaid()) {
+                    return redirect()->route('orders.eticket', $order->id)->with('success', 'Pembayaran berhasil diverifikasi! E-ticket resmi telah diterbitkan.');
+                }
+
                 // Periksa status ke Midtrans secara langsung
                 $this->midtransService->checkTransactionStatus($order);
                 $order->refresh();
